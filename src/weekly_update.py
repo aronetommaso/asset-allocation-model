@@ -13,8 +13,13 @@ Outputs (machine-readable, for the future dashboard):
   results/weekly_allocations.json         latest snapshot
   results/weekly_allocations_history.csv  one row per data date, idempotent
 
-Data: justETF performance-chart endpoint (EUR market values, dividends
-reinvested), cached under data/ (git-ignored). With --offline the committed
+Data: justETF performance-chart endpoint (base-currency total-return
+values, dividends reinvested), cached under data/ (git-ignored).
+
+Privacy: committed outputs are percentage-only. Contributions and cash are
+handled in abstract normalised units (one monthly contribution = 1 unit)
+and only shares/percentages are written to public outputs. Real currency
+amounts, if ever used locally, must never be written to committed files. With --offline the committed
 weekly price files are used instead and the effective data date is declared
 in every output. Online runs fail loudly if the download fails or the latest
 observation is stale: old data is never presented as new.
@@ -69,15 +74,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--offline", action="store_true",
                    help="no network: use the committed weekly price files "
                         "in results/ and declare their effective data date")
-    p.add_argument("--contribution-eur", type=float, default=150.0,
-                   help="monthly contribution accumulated as cash "
-                        "(default: 150)")
-    p.add_argument("--accumulated-cash-eur", type=float, default=None,
-                   help="cash available for the next quarterly purchase "
+    p.add_argument("--monthly-contribution-units", type=float, default=1.0,
+                   help="monthly contribution in abstract normalised units "
+                        "(default: 1 unit; never a currency amount)")
+    p.add_argument("--accumulated-cash-units", type=float, default=None,
+                   help="accumulated cash in normalised units available for "
+                        "the next quarterly purchase "
                         "(default: 3 monthly contributions)")
     p.add_argument("--current-holdings", type=Path, default=None,
                    metavar="CSV",
-                   help="optional CSV with columns ticker,value_eur "
+                   help="optional local CSV with columns ticker,weight (portfolio shares, preferred) or ticker,value_units; only shares are written to public outputs, "
                         "(block tickers such as SWDA); without it the "
                         "purchase guidance is based on target weights only")
     p.add_argument("--output-dir", type=Path, default=RESULTS,
@@ -99,7 +105,8 @@ def load_prices_online(as_of: date) -> tuple[pd.DataFrame, dict]:
     except Exception as exc:  # network, HTTP, empty series, ...
         raise DataError(f"price download failed: {exc}") from exc
     meta = {
-        "source": "justETF performance-chart endpoint, EUR market value, "
+        "source": "justETF performance-chart endpoint, base-currency "
+                  "total-return values, "
                   "dividends reinvested",
         "mode": "online",
         "series": dict(bt.CURRENT_SERIES),
@@ -112,15 +119,15 @@ def load_prices_online(as_of: date) -> tuple[pd.DataFrame, dict]:
 def load_prices_offline(as_of: date) -> tuple[pd.DataFrame, dict]:
     """Committed weekly prices; current universe preferred, proxy as fallback."""
     for fname, note in [
-        ("weekly_prices_current_eur.csv", "current investable universe"),
-        ("weekly_prices_proxy_eur.csv", "long-history proxy series"),
+        ("weekly_prices_current.csv", "current investable universe"),
+        ("weekly_prices_proxy.csv", "long-history proxy series"),
     ]:
         path = RESULTS / fname
         if path.exists():
             prices = pd.read_csv(path, index_col=0, parse_dates=True)
             meta = {
                 "source": f"committed file results/{fname} ({note}); "
-                          "originally justETF EUR total-return series",
+                          "rebased total-return index series",
                 "mode": "offline",
                 "series": dict(bt.CURRENT_SERIES),
             }
@@ -188,12 +195,18 @@ def previous_weights(output_dir: Path, data_date: date) -> np.ndarray | None:
 
 
 def load_holdings(path: Path) -> dict[str, float]:
+    """Load local holdings as portfolio shares (never published as amounts).
+
+    Accepts ticker,weight (shares) or ticker,value_units (abstract units).
+    The returned mapping is normalised to shares summing to one.
+    """
     df = pd.read_csv(path)
     cols = {c.strip().lower(): c for c in df.columns}
     ticker_col = cols.get("ticker") or cols.get("block")
-    value_col = cols.get("value_eur") or cols.get("value")
+    value_col = cols.get("weight") or cols.get("value_units") or cols.get("value")
     if ticker_col is None or value_col is None:
-        raise DataError("holdings CSV needs columns ticker,value_eur")
+        raise DataError("holdings CSV needs columns ticker,weight "
+                        "(or ticker,value_units)")
     holdings = {b: 0.0 for b in BLOCKS}
     for _, row in df.iterrows():
         ticker = str(row[ticker_col]).strip().upper()
@@ -202,7 +215,10 @@ def load_holdings(path: Path) -> dict[str, float]:
         holdings[ticker] += float(row[value_col])
     if any(v < 0 for v in holdings.values()):
         raise DataError("holdings values must be non-negative")
-    return holdings
+    total = sum(holdings.values())
+    if total <= 0:
+        raise DataError("holdings must sum to a positive total")
+    return {b: v / total for b, v in holdings.items()}
 
 
 def next_quarter_start(as_of: date) -> date:
@@ -212,58 +228,62 @@ def next_quarter_start(as_of: date) -> date:
     return date(as_of.year, quarter * 3 + 4, 1)
 
 
-def trading_guidance(weights: np.ndarray, contribution_eur: float,
-                     accumulated_cash_eur: float, as_of: date,
-                     holdings: dict[str, float] | None) -> dict:
-    """Quarterly single-order guidance under the assumed cost schedule."""
-    commission = bt.order_cost(accumulated_cash_eur)
-    cost_share = commission / accumulated_cash_eur if accumulated_cash_eur else 1.0
+def trading_guidance(weights: np.ndarray, contribution_units: float,
+                     accumulated_cash_units: float, as_of: date,
+                     holdings_shares: dict[str, float] | None) -> dict:
+    """Quarterly single-order guidance, percentage-only public output.
+
+    Inputs are abstract normalised units (one monthly contribution = 1).
+    Only shares and percentages are returned, so the committed snapshot
+    never reveals currency amounts.
+    """
+    commission_units = bt.order_cost(accumulated_cash_units)
+    cost_share = (commission_units / accumulated_cash_units
+                  if accumulated_cash_units else 1.0)
     economical = cost_share <= MAX_ECONOMICAL_COST_SHARE
+    contributions_accumulated = (accumulated_cash_units / contribution_units
+                                 if contribution_units else None)
     guidance = {
         "cadence": "accumulate monthly contributions as cash; trade about "
                    "once per quarter in a single order",
-        "monthly_contribution_eur": contribution_eur,
-        "accumulated_cash_eur": accumulated_cash_eur,
+        "contributions_accumulated": round(contributions_accumulated, 4)
+        if contributions_accumulated is not None else None,
+        "accumulated_cash_share_of_trade_budget": 1.0,
         "next_quarter_start": next_quarter_start(as_of).isoformat(),
-        "estimated_commission_eur": round(commission, 2),
-        "commission_share_of_trade": round(cost_share, 4),
+        "commission_share_of_trade": round(cost_share, 6),
+        "suggested_purchase_share_of_accumulated_cash": round(
+            max(1.0 - cost_share, 0.0), 6),
         "economical": economical,
-        "cost_schedule_assumption": "max(EUR 3.50, 0.24% of trade value) "
-                                    "+ EUR 3.00 per order (hypothesis, "
-                                    "to verify with the broker)",
+        "cost_schedule_assumption": "variable 0.24% of trade value plus "
+                                    "fixed components equal to 4.33% of one "
+                                    "monthly contribution at the minimum "
+                                    "(hypothesis, to verify with the broker)",
+        "privacy_note": "percentage-only guidance; real currency amounts "
+                        "stay local and are never written to public outputs",
     }
     if not economical:
         guidance["warning"] = (
-            f"estimated commission is {cost_share:.1%} of a "
-            f"EUR {accumulated_cash_eur:,.0f} order, above the "
-            f"{MAX_ECONOMICAL_COST_SHARE:.0%} economical threshold; "
+            f"estimated commission is {cost_share:.1%} of the trade, above "
+            f"the {MAX_ECONOMICAL_COST_SHARE:.0%} economical threshold; "
             "keep accumulating cash instead of trading")
-    if holdings is not None:
-        total = sum(holdings.values()) + accumulated_cash_eur
-        underweight_eur = {b: float(weights[i] * total - holdings[b])
-                           for i, b in enumerate(BLOCKS)}
-        block = max(underweight_eur, key=underweight_eur.get)
+    if holdings_shares is not None:
+        underweight_pp = {b: float(weights[i] - holdings_shares[b])
+                          for i, b in enumerate(BLOCKS)}
+        block = max(underweight_pp, key=underweight_pp.get)
         guidance.update({
-            "basis": "current_holdings",
-            "current_holdings_eur": {b: round(holdings[b], 2)
-                                     for b in BLOCKS},
-            "portfolio_value_eur": round(total, 2),
-            "underweight_eur_by_block": {b: round(v, 2) for b, v in
-                                         underweight_eur.items()},
+            "basis": "current_holdings_shares",
+            "current_holdings_share": {b: round(holdings_shares[b], 6)
+                                       for b in BLOCKS},
+            "underweight_share_by_block": {b: round(v, 6) for b, v in
+                                           underweight_pp.items()},
             "suggested_purchase_block": block,
-            "suggested_purchase_eur": round(
-                max(accumulated_cash_eur - commission, 0.0), 2),
         })
     else:
-        # No holdings: the most positive tilt versus the strategic anchor is
-        # the only target-based signal; label it as indicative only.
         tilt = weights - bt.STATIC_W
         block = BLOCKS[int(np.argmax(tilt))]
         guidance.update({
             "basis": "target_weights_only_no_holdings",
             "suggested_purchase_block": block,
-            "suggested_purchase_eur": round(
-                max(accumulated_cash_eur - commission, 0.0), 2),
             "note": "no current holdings were provided, so the suggested "
                     "block is the largest positive tilt versus the "
                     "strategic anchor; pass --current-holdings for a true "
@@ -292,9 +312,9 @@ def build_snapshot(prices: pd.DataFrame, meta: dict, as_of: date,
 
     holdings = (load_holdings(args.current_holdings)
                 if args.current_holdings else None)
-    accumulated = (args.accumulated_cash_eur
-                   if args.accumulated_cash_eur is not None
-                   else 3.0 * args.contribution_eur)
+    accumulated = (args.accumulated_cash_units
+                   if args.accumulated_cash_units is not None
+                   else 3.0 * args.monthly_contribution_units)
     if accumulated <= 0:
         raise DataError("accumulated cash must be positive")
 
@@ -326,7 +346,7 @@ def build_snapshot(prices: pd.DataFrame, meta: dict, as_of: date,
             label: {b: round(float(w), 6) for b, w in zip(BLOCKS, w)}
             for label, w in diagnostics.items()},
         "trading_guidance": trading_guidance(
-            weights, args.contribution_eur, accumulated, as_of, holdings),
+            weights, args.monthly_contribution_units, accumulated, as_of, holdings),
         "parameters": {
             "covariance_window_weeks": mc.COV_WINDOW,
             "ewma_halflife_weeks": bt.EWMA_HALFLIFE_WEEKS,
@@ -432,11 +452,11 @@ def main(argv: list[str] | None = None) -> int:
     log.info("target weights for %s: %s", snapshot["data_date"],
              ", ".join(f"{b} {weights[b]:.1%}" for b in BLOCKS))
     log.info("equity %.1f%%, stress probability %.2f, suggested purchase: "
-             "%s (EUR %.0f accumulated)",
+             "%s (commission %.2f%% of trade)",
              snapshot["equity_weight"] * 100,
              snapshot["stress_probability"],
              snapshot["trading_guidance"]["suggested_purchase_block"],
-             snapshot["trading_guidance"]["accumulated_cash_eur"])
+             snapshot["trading_guidance"]["commission_share_of_trade"] * 100)
     if args.dry_run:
         print(json.dumps(snapshot, indent=2))
         log.info("dry run: no output files written")

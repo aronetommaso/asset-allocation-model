@@ -5,7 +5,7 @@
   "as_of_requested": "2026-12-09",
   "data_date": "2026-12-09",
   "data": {
-    "source": "committed file results/weekly_prices_current_eur.csv (current investable universe); originally justETF EUR total-return series",
+    "source": "committed file results/weekly_prices_current.csv (current investable universe); rebased total-return index series",
     "mode": "offline",
     "series": {
       "SWDA": "IE00B4L5Y983",
@@ -74,8 +74,8 @@
         "AAA13": 0.2,
         "XEON": 0.25
       },
-      "q_annual": 0.012875398860750594,
-      "omega_weekly_var": 1.9173159860116885e-05,
+      "q_annual": 0.012875398860750542,
+      "omega_weekly_var": 1.9173159860116922e-05,
       "confidence": 0.5
     },
     {
@@ -87,7 +87,7 @@
         "SWDA": 1.0
       },
       "q_annual": -0.03,
-      "omega_weekly_var": 2.228094524259079e-05,
+      "omega_weekly_var": 2.2280945242590817e-05,
       "confidence": 0.5
     },
     {
@@ -100,8 +100,8 @@
         "AGGH": 0.7,
         "XEON": 0.3
       },
-      "q_annual": 0.001667429257996134,
-      "omega_weekly_var": 2.1001843195540602e-05,
+      "q_annual": 0.0016674292579963463,
+      "omega_weekly_var": 2.1001843195540606e-05,
       "confidence": 0.5
     },
     {
@@ -114,8 +114,8 @@
         "AAA13": 0.6,
         "XEON": 0.4
       },
-      "q_annual": -0.008499963442309456,
-      "omega_weekly_var": 1.101163472415613e-06,
+      "q_annual": -0.008499963442309522,
+      "omega_weekly_var": 1.101163472415608e-06,
       "confidence": 0.5
     },
     {
@@ -126,8 +126,8 @@
       "short_basket": {
         "AGGH": 1.0
       },
-      "q_annual": -0.006379040908968681,
-      "omega_weekly_var": 2.3118571646907264e-06,
+      "q_annual": -0.006379040908968125,
+      "omega_weekly_var": 2.3118571646906926e-06,
       "confidence": 0.5
     }
   ],
@@ -155,16 +155,16 @@
   },
   "trading_guidance": {
     "cadence": "accumulate monthly contributions as cash; trade about once per quarter in a single order",
-    "monthly_contribution_eur": 150.0,
-    "accumulated_cash_eur": 450.0,
+    "contributions_accumulated": 3.0,
+    "accumulated_cash_share_of_trade_budget": 1.0,
     "next_quarter_start": "2027-01-01",
-    "estimated_commission_eur": 6.5,
-    "commission_share_of_trade": 0.0144,
+    "commission_share_of_trade": 0.014444,
+    "suggested_purchase_share_of_accumulated_cash": 0.985556,
     "economical": true,
-    "cost_schedule_assumption": "max(EUR 3.50, 0.24% of trade value) + EUR 3.00 per order (hypothesis, to verify with the broker)",
+    "cost_schedule_assumption": "variable 0.24% of trade value plus fixed components equal to 4.33% of one monthly contribution at the minimum (hypothesis, to verify with the broker)",
+    "privacy_note": "percentage-only guidance; real currency amounts stay local and are never written to public outputs",
     "basis": "target_weights_only_no_holdings",
     "suggested_purchase_block": "XEON",
-    "suggested_purchase_eur": 443.5,
     "note": "no current holdings were provided, so the suggested block is the largest positive tilt versus the strategic anchor; pass --current-holdings for a true most-underweight calculation"
   },
   "parameters": {

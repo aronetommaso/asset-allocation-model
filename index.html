@@ -56,8 +56,8 @@
   <section class="card action-card" aria-label="Trading guidance">
     <h2>Action panel <span class="tag">quarterly cadence</span></h2>
     <div class="action-grid">
-      <div><span class="label">Monthly contribution</span><div class="action-value mono" id="act-contribution">&mdash;</div></div>
-      <div><span class="label">Accumulated cash</span><div class="action-value mono" id="act-cash">&mdash;</div></div>
+      <div><span class="label">Contributions accumulated</span><div class="action-value mono" id="act-contribution">&mdash;</div></div>
+      <div><span class="label">Trade budget deployed</span><div class="action-value mono" id="act-cash">&mdash;</div></div>
       <div><span class="label">Suggested next buy</span><div class="action-value mono" id="act-buy">&mdash;</div></div>
       <div><span class="label">Estimated commission</span><div class="action-value mono" id="act-fee">&mdash;</div></div>
     </div>
@@ -91,29 +91,29 @@
   </section>
 
   <section class="card">
-    <h2>Backtest wealth paths</h2>
-    <div id="backtest-chart" role="img" aria-label="Line chart of backtest wealth for static and minimum-variance strategies"></div>
-    <p class="note">Weekly wealth in EUR, EUR 3,000 initial capital plus EUR 150/month, order costs included. Curves available in the repository: static moderate and minimum variance (3y/5y). The other models are compared in the metrics table below; see <a href="docs/model-comparison-v2.md">model comparison v2</a>.</p>
+    <h2>Backtest value index</h2>
+    <div id="backtest-chart" role="img" aria-label="Line chart of normalised backtest value index for static and minimum-variance strategies"></div>
+    <p class="note">Normalised value index (contributed capital = 100), regular monthly contributions, order costs included. Curves available in the repository: static moderate and minimum variance (3y/5y). The other models are compared in the metrics table below; see <a href="docs/model-comparison-v2.md">model comparison v2</a>.</p>
   </section>
 
   <section class="card">
     <h2>Model comparison metrics</h2>
     <div class="table-scroll">
       <table id="metrics-table">
-        <thead><tr><th scope="col">Strategy</th><th scope="col" class="num">Return p.a.</th><th scope="col" class="num">Volatility</th><th scope="col" class="num">Sharpe</th><th scope="col" class="num">Max drawdown</th><th scope="col" class="num">Final wealth</th><th scope="col" class="num">Costs</th></tr></thead>
+        <thead><tr><th scope="col">Strategy</th><th scope="col" class="num">Return p.a.</th><th scope="col" class="num">Volatility</th><th scope="col" class="num">Sharpe</th><th scope="col" class="num">Max drawdown</th><th scope="col" class="num">Final value index</th><th scope="col" class="num">Costs (% contributed)</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="note">Walk-forward out-of-sample, 29 Mar 2019 &ndash; 9 Dec 2026, EUR 16,950 contributed in every strategy. Past performance does not guarantee future results.</p>
+    <p class="note">Walk-forward out-of-sample, 29 Mar 2019 &ndash; 9 Dec 2026, identical normalised contribution schedule in every strategy. Percentages and indices only. Past performance does not guarantee future results.</p>
   </section>
 
   <footer class="card footer">
     <h2>Methodology &amp; limitations</h2>
     <ul>
       <li>Model: strategic moderate anchor, bounded Black-Litterman tilts from relative momentum views, Gaussian-mixture ML regime overlay conditioning covariance and view confidence. Equity capped at 60%, long-only, per-block limits.</li>
-      <li>Universe: 8 ETF/ETC blocks tradable on Borsa Italiana (developed/emerging equity, EUR-hedged global aggregate bonds, euro government 1&ndash;3y, euro inflation-linked, gold, commodities, EUR overnight).</li>
-      <li>Costs: hypothesised broker schedule <span class="mono">max(EUR 3.50, 0.24%) + EUR 3.00</span> per order, to be verified. Spreads, slippage, taxes, stamp duty and whole-unit rounding are excluded.</li>
-      <li>Data: justETF EUR total-return series via an undocumented endpoint; fine for research, not a production-grade feed. Proxy series are used where the current ETF is too young.</li>
+      <li>Universe: 8 ETF/ETC blocks tradable on Borsa Italiana (developed/emerging equity, currency-hedged global aggregate bonds, government 1&ndash;3y, inflation-linked, gold, commodities, overnight cash).</li>
+      <li>Costs: hypothesised broker schedule with a 0.24% variable component plus fixed components equal to 4.33% of one monthly contribution at the minimum, to be verified. Spreads, slippage, taxes, stamp duty and whole-unit rounding are excluded.</li>
+      <li>Data: justETF base-currency total-return index series via an undocumented endpoint; fine for research, not a production-grade feed. Proxy series are used where the current ETF is too young.</li>
       <li>Single out-of-sample regime (2019&ndash;2026); rankings may reverse in a weak equity decade.</li>
     </ul>
     <p>Full research: <a href="docs/ticker-universe-and-backtest-v1.md">ticker universe &amp; backtest v1</a> &middot; <a href="docs/model-comparison-v2.md">model comparison v2</a> &middot; <a href="README.md">README</a></p>

@@ -9,16 +9,15 @@ recommendation to buy or sell any security. Data and assumptions as in the
 
 Nine models are compared on identical footing: the same 8-block universe
 (SWDA, EIMI, AGGH, AAA13, IBCI, SGLD, CMOD, XEON, with the declared v1 proxy
-series), the same weekly EUR total-return data, the same out-of-sample period
-(29 March 2019 - 9 December 2026), the same flows (EUR 3,000 initial plus
-EUR 150/month), the same trading rule (one quarterly purchase of the most
+series), the same weekly total-return index data, the same out-of-sample period
+(29 March 2019 - 9 December 2026), the same normalised flows (initial capital of twenty monthly-contribution units plus one unit per month), the same trading rule (one quarterly purchase of the most
 underweight block, exceptional sales only) and the same hypothesised order
-cost, `max(EUR 3.50, 0.24% of trade value) + EUR 3.00`.
+cost, `variable 0.24% of trade value plus fixed components equal to 4.33% of one monthly contribution at the minimum`.
 
 Headline findings:
 
 - **No dynamic model beat the static moderate allocation on return or final
-  wealth in this period.** The static 50%-equity portfolio returned 6.96%
+  value index in this period.** The static 50%-equity portfolio returned 6.96%
   per year with 8.43% volatility and a -16.9% maximum drawdown. Every
   risk-reducing model gave up return; the question is whether the risk
   reduction was bought at a good price.
@@ -37,14 +36,14 @@ Headline findings:
   rebalance dates.
 - **Black-Litterman without views exactly replicates the static portfolio**,
   as it should: it is a control, confirming the implementation.
-- **Black-Litterman with momentum views underperformed** (5.42%, Sharpe
-  0.63) and produced unstable, corner-seeking weights (mean absolute weight
-  change 0.24 per quarter, 48 orders, EUR 336 of costs). The views pulled
+- **Black-Litterman with momentum views underperformed** (6.14%, Sharpe
+  0.72) and produced unstable, corner-seeking weights (mean absolute weight
+  change 0.24 per quarter, 43 orders, costs equal to 1.65% of contributed capital). The views pulled
   average equity down to 35% and the mean-variance step amplified small
   posterior-return differences into bound-hitting weights.
-- **The ML regime overlay improved on plain BL views** (5.76%, Sharpe 0.67,
+- **The ML regime overlay was close to plain BL views** (5.97%, Sharpe 0.69,
   fewer orders) but remained behind static and HRP, and a 2-regime
-  sensitivity did better still (6.29%, Sharpe 0.72). With only a handful of
+  sensitivity did better still (6.17%, Sharpe 0.73). With only a handful of
   stress quarters, that gap is fragility evidence, not a reliable edge.
 - **An anchored BL sensitivity** (quadratic penalty on deviation from the
   strategic weights) recovered most of the static return (6.78%, Sharpe
@@ -68,7 +67,7 @@ Headline findings:
 - Parameters were fixed a priori. Sensitivity variants are reported in full
   and were **not** used to select the headline models; picking the best
   sensitivity ex post would invalidate the out-of-sample claim.
-- Contributed capital over the period: EUR 16,950 for every strategy.
+- Contribution schedule is identical for every strategy and reported only in normalised units; final values are indices with contributed capital = 100.
 
 ## Models
 
@@ -177,17 +176,17 @@ Out-of-sample, 29 March 2019 - 9 December 2026. Sharpe and Sortino are
 versus XEON. Weight change is mean quarterly L1 distance between successive
 target weight vectors.
 
-| Strategy | Return p.a. | Vol | Sharpe | Sortino | Max DD | Final wealth | Costs | Orders | Equity (avg) | Weight change |
+| Strategy | Return p.a. | Vol | Sharpe | Sortino | Max DD | Final value index | Costs (% contributed) | Orders | Equity (avg) | Weight change |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Static moderate | 6.96% | 8.43% | 0.69 | 0.96 | -16.9% | EUR 23,314 | EUR 247 | 38 | 50% | 0.00 |
-| Min variance 3y | 4.18% | 4.85% | 0.61 | 0.85 | -9.6% | EUR 20,759 | EUR 254 | 39 | 30% | 0.01 |
-| Min variance 5y | 3.93% | 4.80% | 0.57 | 0.79 | -9.6% | EUR 20,465 | EUR 254 | 39 | 30% | 0.00 |
-| Risk parity | 5.74% | 6.71% | 0.68 | 0.95 | -12.2% | EUR 22,016 | EUR 247 | 38 | 30% | 0.03 |
-| HRP (projected) | 6.07% | 6.15% | 0.78 | 1.07 | -13.6% | EUR 22,454 | EUR 254 | 39 | 30% | 0.00 |
-| Target vol 7.5% | 6.05% | 7.93% | 0.62 | 0.85 | -17.5% | EUR 22,481 | EUR 249 | 38 | 47% | 0.07 |
-| BL no views | 6.96% | 8.43% | 0.69 | 0.96 | -16.9% | EUR 23,314 | EUR 247 | 38 | 50% | 0.00 |
-| BL views | 5.42% | 6.79% | 0.63 | 0.83 | -15.1% | EUR 21,478 | EUR 336 | 48 | 35% | 0.24 |
-| ML regime BL | 5.76% | 6.88% | 0.67 | 0.89 | -15.1% | EUR 21,998 | EUR 320 | 46 | 35% | 0.24 |
+| Static moderate | 6.96% | 8.43% | 0.69 | 0.96 | -16.9% | 137.5 | 1.46% | 38 | 50% | 0.00 |
+| Min variance 3y | 4.18% | 4.85% | 0.61 | 0.85 | -9.6% | 122.6 | 1.42% | 37 | 30% | 0.01 |
+| Min variance 5y | 3.93% | 4.80% | 0.57 | 0.79 | -9.6% | 120.9 | 1.38% | 36 | 30% | 0.00 |
+| Risk parity | 5.74% | 6.71% | 0.68 | 0.95 | -12.2% | 129.8 | 1.50% | 39 | 30% | 0.03 |
+| HRP (projected) | 6.07% | 6.15% | 0.78 | 1.07 | -13.6% | 132.5 | 1.50% | 39 | 30% | 0.00 |
+| Target vol 7.5% | 6.05% | 7.93% | 0.62 | 0.85 | -17.5% | 132.6 | 1.47% | 38 | 47% | 0.06 |
+| BL no views | 6.96% | 8.43% | 0.69 | 0.96 | -16.9% | 137.5 | 1.46% | 38 | 50% | 0.00 |
+| BL views | 6.14% | 6.90% | 0.72 | 0.96 | -15.1% | 132.4 | 1.65% | 43 | 35% | 0.24 |
+| ML regime BL | 5.97% | 6.92% | 0.69 | 0.92 | -15.1% | 131.5 | 1.79% | 45 | 35% | 0.25 |
 
 Average target allocations (selected blocks):
 
@@ -197,8 +196,8 @@ Average target allocations (selected blocks):
 | Risk parity | 20% | 10% | 38% | 0% | 12% | 13% | 7% | 0% |
 | HRP | 20% | 10% | 8% | 9% | 8% | 8% | 8% | 30% |
 | Target vol 7.5% | 40% | 8% | 28% | 5% | 5% | 5% | 0% | 10% |
-| BL views | 27% | 8% | 11% | 19% | 8% | 9% | 4% | 14% |
-| ML regime BL | 28% | 8% | 11% | 20% | 8% | 9% | 3% | 14% |
+| BL views | 27% | 8% | 11% | 18% | 8% | 9% | 3% | 16% |
+| ML regime BL | 28% | 7% | 12% | 17% | 8% | 9% | 3% | 16% |
 
 Stress windows (time-weighted return):
 
@@ -209,8 +208,8 @@ Stress windows (time-weighted return):
 | Risk parity | -11.9% | -9.2% | -9.4% |
 | HRP | -13.6% | -3.8% | -4.2% |
 | Target vol 7.5% | -17.5% | -9.7% | -8.6% |
-| BL views | -14.9% | -6.6% | -10.0% |
-| ML regime BL | -14.9% | -6.6% | -10.0% |
+| BL views | -14.9% | -7.2% | -6.7% |
+| ML regime BL | -14.9% | -6.6% | -6.2% |
 
 Full per-year returns, allocation minima/maxima and turnover are in
 `results/model_comparison_results.json`; headline metrics in
@@ -222,22 +221,22 @@ Full per-year returns, allocation minima/maxima and turnover are in
 Variants run with identical machinery; none was used to choose the headline
 parameters.
 
-| Variant | Return p.a. | Vol | Sharpe | Max DD | Orders | Costs |
+| Variant | Return p.a. | Vol | Sharpe | Max DD | Orders | Costs (% contributed) |
 |---|---:|---:|---:|---:|---:|---:|
-| BL views, Omega x0.5 (stronger views) | 5.94% | 6.99% | 0.68 | -15.0% | 49 | EUR 356 |
-| BL views, Omega x2 (weaker views) | 5.80% | 6.96% | 0.66 | -15.3% | 43 | EUR 280 |
-| BL views, momentum 13w | 6.21% | 6.77% | 0.74 | -17.1% | 51 | EUR 360 |
-| BL views, momentum 52w | 5.49% | 6.27% | 0.68 | -11.5% | 40 | EUR 267 |
-| BL views, covariance 3y | 5.92% | 6.87% | 0.69 | -15.4% | 43 | EUR 290 |
-| BL views + anchor penalty | 6.78% | 8.18% | 0.69 | -16.5% | 39 | EUR 254 |
-| Target vol 6% | 5.78% | 7.12% | 0.65 | -16.6% | 38 | EUR 247 |
-| Target vol 9% | 6.67% | 8.34% | 0.66 | -17.5% | 37 | EUR 240 |
-| Risk parity, equal budgets | 6.46% | 6.96% | 0.75 | -12.9% | 39 | EUR 254 |
-| ML regime BL, 2 regimes | 6.29% | 7.06% | 0.72 | -15.5% | 43 | EUR 281 |
-| ML regime BL, no covariance blend | 5.99% | 7.07% | 0.68 | -15.1% | 47 | EUR 326 |
+| BL views, Omega x0.5 (stronger views) | 5.99% | 6.85% | 0.70 | -15.0% | 49 | 2.05% |
+| BL views, Omega x2 (weaker views) | 5.98% | 7.00% | 0.69 | -15.3% | 41 | 1.58% |
+| BL views, momentum 13w | 6.17% | 6.84% | 0.73 | -17.1% | 53 | 2.22% |
+| BL views, momentum 52w | 6.13% | 6.68% | 0.74 | -14.0% | 43 | 1.67% |
+| BL views, covariance 3y | 5.82% | 7.02% | 0.66 | -15.4% | 46 | 1.97% |
+| BL views + anchor penalty | 6.78% | 8.18% | 0.69 | -16.5% | 39 | 1.50% |
+| Target vol 6% | 5.78% | 7.12% | 0.65 | -16.6% | 38 | 1.46% |
+| Target vol 9% | 6.67% | 8.34% | 0.66 | -17.5% | 37 | 1.42% |
+| Risk parity, equal budgets | 6.46% | 6.96% | 0.75 | -12.9% | 39 | 1.50% |
+| ML regime BL, 2 regimes | 6.17% | 6.82% | 0.73 | -15.5% | 42 | 1.61% |
+| ML regime BL, no covariance blend | 6.08% | 6.90% | 0.71 | -15.1% | 44 | 1.74% |
 
 Reading: rankings move a lot with defensible parameter changes. Momentum
-lookback alone swings BL Sharpe between 0.63 and 0.74 and drawdown between
+lookback alone swings BL Sharpe between 0.68 and 0.74 and drawdown between
 -11.5% and -17.1%; the number of GMM regimes swings ML-BL return by half a
 point per year. That is the signature of a sample with too few independent
 episodes to certify these models. The robust patterns are structural, not
@@ -269,8 +268,7 @@ strategic portfolio stabilises weights, orders and costs.
   times. It improved on BL views mainly by distrusting them in stress.
   That is a reasonable design prior, not a validated forecasting edge.
 - **Costs are dominated by order count, not size.** Models that keep
-  weights stable cost about EUR 250 over 7.7 years; BL variants cost
-  EUR 320-360 because weight churn triggers exceptional sales. With this
+  weights stable cost about 1.5% of contributed capital over 7.7 years; BL variants cost about 1.7-1.8% because weight churn triggers exceptional sales. With this
   broker cost schedule, weight stability is a first-order design goal.
 
 ## Recommendation for the dashboard architecture
@@ -327,7 +325,7 @@ python3 src/model_comparison.py
 ```
 
 The script reads the committed weekly proxy prices in
-`results/weekly_prices_proxy_eur.csv`, needs no network access, and writes
+`results/weekly_prices_proxy.csv`, needs no network access, and writes
 `results/model_comparison_metrics.csv`,
 `results/model_comparison_sensitivity.csv`,
 `results/model_comparison_results.json` and

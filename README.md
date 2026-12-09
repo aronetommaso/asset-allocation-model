@@ -27,7 +27,7 @@ moderate-risk, highly diversified ETF portfolio:
 
 The investor profile assumed throughout the research is moderate risk,
 with equity capped at 60%, a long horizon of over five years, an initial
-capital scenario of EUR 3,000, and monthly contributions of EUR 150.
+normalised contribution scenario (initial capital equal to twenty monthly contributions, then regular monthly contributions). All public outputs are percentages or indices only.
 
 ## Live dashboard
 
@@ -47,7 +47,7 @@ monitoring. It shows:
 - allocation history across weekly snapshots;
 - Black-Litterman views and confidence indicators;
 - Hierarchical Risk Parity and risk-parity diagnostic allocations;
-- backtest wealth paths and model comparison metrics;
+- backtest value-index paths and model comparison metrics;
 - methodology, assumptions, and limitations.
 
 The dashboard loads its data at runtime from the committed files in
@@ -91,12 +91,12 @@ Italiana:
 | SWDA | Developed-market equity |
 | EIMI | Emerging-market equity |
 | XSWC | Developed-market small-cap equity |
-| AGGH | EUR-hedged global aggregate bonds |
-| AAA13 | High-quality euro government bonds, 1–3 years |
+| AGGH | currency-hedged global aggregate bonds |
+| AAA13 | High-quality government bonds, 1–3 years |
 | IBCI | Euro inflation-linked government bonds |
 | SGLD | Physical gold |
 | CMOD | Diversified commodities |
-| XEON | EUR overnight money market |
+| XEON | Overnight money market |
 
 The long-history backtest uses eight blocks. XSWC is excluded from the
 historical comparison because the Milan-listed instrument was launched only
@@ -115,8 +115,8 @@ quarterly trading rule, and hypothesised transaction costs.
 | Hierarchical Risk Parity | 6.07% | 6.15% | 0.78 | -13.6% |
 | Risk parity | 5.74% | 6.71% | 0.68 | -12.2% |
 | Target volatility, 7.5% | 6.05% | 7.93% | 0.62 | -17.5% |
-| Black-Litterman with momentum views | 5.42% | 6.79% | 0.63 | -15.1% |
-| ML regime Black-Litterman | 5.76% | 6.88% | 0.67 | -15.1% |
+| Black-Litterman with momentum views | 6.14% | 6.90% | 0.72 | -15.1% |
+| ML regime Black-Litterman | 5.97% | 6.92% | 0.69 | -15.1% |
 | Minimum variance, 3-year window | 4.18% | 4.85% | 0.61 | -9.6% |
 | Minimum variance, 5-year window | 3.93% | 4.80% | 0.57 | -9.6% |
 
@@ -158,12 +158,18 @@ Useful options include:
 ```bash
 python3 src/weekly_update.py --offline
 python3 src/weekly_update.py --offline --dry-run
-python3 src/weekly_update.py --as-of 2026-12-09 --contribution-eur 150
+python3 src/weekly_update.py --as-of 2026-12-09 --monthly-contribution-units 1
 python3 src/weekly_update.py --current-holdings holdings.csv
 ```
 
 The script is idempotent for a given data date: rerunning the same weekly
 calculation updates the corresponding history row instead of duplicating it.
+
+**Privacy by design:** public outputs contain percentages and normalised
+indices only. Contributions and cash are handled in abstract units (one
+monthly contribution = 1 unit), holdings are accepted locally as portfolio
+shares (`ticker,weight`), and real currency amounts are never written to
+committed files or shown on the dashboard.
 Online runs fail visibly when data cannot be downloaded or is stale, rather
 than presenting old observations as current.
 
@@ -177,10 +183,10 @@ commissions.
 The backtest assumes an online broker schedule of:
 
 ```text
-max(EUR 3.50, 0.24% of trade value) + EUR 3.00
+variable 0.24% of trade value plus fixed components equal to 4.33% of one monthly contribution at the minimum
 ```
 
-This implies a practical minimum cost of approximately EUR 6.50 per order.
+For a quarterly order funded by three monthly contributions, the minimum cost is therefore about 1.44% of the trade.
 The schedule is a research assumption based on the intended broker context
 and must be verified against current contractual conditions before any
 real-money use.
@@ -238,7 +244,7 @@ https://aronetommaso.github.io/asset-allocation-model/.
 ## Data and limitations
 
 Market data is obtained from the justETF `performance-chart` endpoint as
-EUR total-return series with dividends reinvested, resampled to weekly
+base-currency total-return index series with dividends reinvested, resampled to weekly
 frequency. Fund total expense ratios are already embedded in the prices.
 
 Important limitations include:

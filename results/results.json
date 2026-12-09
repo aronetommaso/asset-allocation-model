@@ -1,5 +1,5 @@
 {
-  "data_source": "justETF performance-chart API, EUR market value, dividends reinvested",
+  "data_source": "justETF performance-chart API, base-currency total-return values, dividends reinvested",
   "download_end": "2026-12-09",
   "proxy_series": {
     "SWDA": {
@@ -12,7 +12,7 @@
     },
     "AGGH": {
       "isin": "LU0942970798",
-      "note": "proxy: Xtrackers II ESG Global Aggregate Bond 5C EUR hedged"
+      "note": "proxy: Xtrackers II ESG Global Aggregate Bond 5C currency-hedged"
     },
     "AAA13": {
       "isin": "LU1829219556",
@@ -28,7 +28,7 @@
     },
     "CMOD": {
       "isin": "IE00B58HMN42",
-      "note": "proxy: UBS CMCI Composite hEUR acc (EUR hedged, unlike CMOD)"
+      "note": "proxy: UBS CMCI Composite hEUR acc (currency-hedged, unlike CMOD)"
     },
     "XEON": {
       "isin": "LU0290358497",
@@ -86,10 +86,7 @@
     "2026-12-09"
   ],
   "assumptions": {
-    "initial_eur": 3000,
-    "monthly_eur": 150,
-    "order_cost": "max(3.50, 0.24% of trade) + 3.00 EUR (hypothesis, to verify)",
-    "min_trade_eur_after_initial": 75.0,
+    "order_cost": "variable 0.24% of trade value plus fixed components equal to 4.33% of one monthly contribution at the minimum (hypothesis, to verify)",
     "turnover_penalty": 5e-06,
     "shrinkage": 0.2,
     "ewma_halflife_weeks": 52,
@@ -140,35 +137,20 @@
       "SGLD": 0.05,
       "CMOD": 0.0,
       "XEON": 0.05
-    }
+    },
+    "normalisation": "one monthly contribution = 1 abstract unit; initial capital = 20 units; percentages/indices only"
   },
   "results": {
     "model_3y": {
-      "final_wealth": 20758.6416378567,
-      "contributed": 16950.0,
-      "ann_return_twr": 0.04182875898497307,
-      "ann_vol": 0.04849542732988191,
-      "sharpe_vs_xeon": 0.6117355286083189,
-      "max_drawdown": -0.09612425954642223,
+      "ann_return_twr": 0.04182875898497329,
+      "ann_vol": 0.04849542732988193,
+      "sharpe_vs_xeon": 0.6117355286083244,
+      "max_drawdown": -0.09612425954642256,
       "max_dd_peak": "2020-02-14",
       "max_dd_trough": "2020-03-20",
-      "total_costs_eur": 253.5,
       "n_orders": 39,
-      "gross_traded_eur": 16696.5,
-      "oneway_turnover_per_year": 0.09845843272557152,
-      "avg_wealth": 11013.299152771762,
+      "oneway_turnover_per_year": 0.09845843272557149,
       "years": 7.698836413415469,
-      "final_holdings_eur": {
-        "SWDA": 4098.3,
-        "EIMI": 2168.37,
-        "AGGH": 1628.94,
-        "AAA13": 5882.34,
-        "IBCI": 0.0,
-        "SGLD": 823.81,
-        "CMOD": 0.0,
-        "XEON": 6156.88
-      },
-      "final_cash_eur": 0.0,
       "alloc_mean": {
         "SWDA": 0.20005412655696156,
         "EIMI": 0.09994587344303853,
@@ -205,34 +187,33 @@
         "Rate shock 2022-01-01/2022-10-31": -0.06492612972921197,
         "Calendar 2020": 0.03481321313013952,
         "Calendar 2025": 0.06078499904961099
-      }
+      },
+      "final_value_index": 122.46986217024592,
+      "total_cost_share_of_contributed": 0.014955752212389395,
+      "gross_traded_share_of_contributed": 0.9850442477876099,
+      "final_nav_index": 137.09168780401018,
+      "final_weights": {
+        "SWDA": 0.19742637300500723,
+        "EIMI": 0.10445614468539746,
+        "AGGH": 0.07847062063738541,
+        "AAA13": 0.2833680260414059,
+        "IBCI": 1.8034494731327144e-17,
+        "SGLD": 0.039685241938525566,
+        "CMOD": 1.57944422550798e-17,
+        "XEON": 0.2965935936922785
+      },
+      "final_cash_share": 0.0
     },
     "model_5y": {
-      "final_wealth": 20465.447435113485,
-      "contributed": 16950.0,
-      "ann_return_twr": 0.03928949864439146,
-      "ann_vol": 0.04800002935925653,
-      "sharpe_vs_xeon": 0.566606370794516,
-      "max_drawdown": -0.09604455163542347,
+      "ann_return_twr": 0.03928949864439191,
+      "ann_vol": 0.048000029359256624,
+      "sharpe_vs_xeon": 0.5666063707945279,
+      "max_drawdown": -0.09604455163542336,
       "max_dd_peak": "2020-02-14",
       "max_dd_trough": "2020-03-20",
-      "total_costs_eur": 253.5,
       "n_orders": 39,
-      "gross_traded_eur": 16696.5,
-      "oneway_turnover_per_year": 0.0993335623079044,
-      "avg_wealth": 10916.271887628516,
+      "oneway_turnover_per_year": 0.09933356230790433,
       "years": 7.698836413415469,
-      "final_holdings_eur": {
-        "SWDA": 4629.27,
-        "EIMI": 2148.31,
-        "AGGH": 1622.14,
-        "AAA13": 5865.3,
-        "IBCI": 0.0,
-        "SGLD": 0.0,
-        "CMOD": 0.0,
-        "XEON": 6200.43
-      },
-      "final_cash_eur": 0.0,
       "alloc_mean": {
         "SWDA": 0.20000001431488482,
         "EIMI": 0.09999998568511535,
@@ -269,34 +250,33 @@
         "Rate shock 2022-01-01/2022-10-31": -0.06451604985049153,
         "Calendar 2020": 0.03460664291846083,
         "Calendar 2025": 0.04307105775663689
-      }
+      },
+      "final_value_index": 120.74010286202648,
+      "total_cost_share_of_contributed": 0.014955752212389395,
+      "gross_traded_share_of_contributed": 0.9850442477876099,
+      "final_nav_index": 134.54014028920324,
+      "final_weights": {
+        "SWDA": 0.22619929456817106,
+        "EIMI": 0.10497259994783585,
+        "AGGH": 0.07926228639923026,
+        "AAA13": 0.2865951557802877,
+        "IBCI": 6.457256892493289e-18,
+        "SGLD": 3.069169381911942e-17,
+        "CMOD": 1.0066827923991933e-17,
+        "XEON": 0.3029706633044749
+      },
+      "final_cash_share": 0.0
     },
     "static": {
-      "final_wealth": 23313.740092957876,
-      "contributed": 16950.0,
-      "ann_return_twr": 0.06957125762419092,
+      "ann_return_twr": 0.06957125762419114,
       "ann_vol": 0.08432781027557719,
-      "sharpe_vs_xeon": 0.6905561753279613,
-      "max_drawdown": -0.16946357651904753,
+      "sharpe_vs_xeon": 0.6905561753279643,
+      "max_drawdown": -0.16946357651904775,
       "max_dd_peak": "2020-02-14",
       "max_dd_trough": "2020-03-20",
-      "total_costs_eur": 247.0,
       "n_orders": 38,
-      "gross_traded_eur": 16703.0,
-      "oneway_turnover_per_year": 0.09066190531738053,
-      "avg_wealth": 11965.050939933159,
+      "oneway_turnover_per_year": 0.09066190531738046,
       "years": 7.698836413415469,
-      "final_holdings_eur": {
-        "SWDA": 9970.18,
-        "EIMI": 1851.47,
-        "AGGH": 6946.49,
-        "AAA13": 1055.37,
-        "IBCI": 1044.59,
-        "SGLD": 1336.18,
-        "CMOD": 0.0,
-        "XEON": 1109.47
-      },
-      "final_cash_eur": 0.0,
       "alloc_mean": {
         "SWDA": 0.42,
         "EIMI": 0.08000000000000003,
@@ -333,78 +313,22 @@
         "Rate shock 2022-01-01/2022-10-31": -0.09935146592854893,
         "Calendar 2020": 0.05015119844994209,
         "Calendar 2025": 0.07822715559662541
-      }
-    }
-  },
-  "sensitivity_initial_capital": {
-    "model_3y": {
-      "1000": {
-        "final_wealth": 17905.75955958177,
-        "contributed": 14950.0,
-        "total_costs_eur": 253.5,
-        "n_orders": 39,
-        "ann_return_twr": 0.04082891067389616
       },
-      "3000": {
-        "final_wealth": 20758.6416378567,
-        "contributed": 16950.0,
-        "total_costs_eur": 253.5,
-        "n_orders": 39,
-        "ann_return_twr": 0.04182875898497307
+      "final_value_index": 137.54418933898452,
+      "total_cost_share_of_contributed": 0.014572271386430692,
+      "gross_traded_share_of_contributed": 0.9854277286135686,
+      "final_nav_index": 167.83436295221742,
+      "final_weights": {
+        "SWDA": 0.42765236130194295,
+        "EIMI": 0.07941533911897329,
+        "AGGH": 0.29795700229445515,
+        "AAA13": 0.04526801533453246,
+        "IBCI": 0.044805846957679515,
+        "SGLD": 0.057312835342838736,
+        "CMOD": 0.0,
+        "XEON": 0.047588599649577776
       },
-      "5000": {
-        "final_wealth": 23420.549023067317,
-        "contributed": 18950.0,
-        "total_costs_eur": 253.5,
-        "n_orders": 39,
-        "ann_return_twr": 0.041519359900139996
-      }
-    },
-    "model_5y": {
-      "1000": {
-        "final_wealth": 17732.957949410837,
-        "contributed": 14950.0,
-        "total_costs_eur": 253.5,
-        "n_orders": 39,
-        "ann_return_twr": 0.039144774164331375
-      },
-      "3000": {
-        "final_wealth": 20465.447435113485,
-        "contributed": 16950.0,
-        "total_costs_eur": 253.5,
-        "n_orders": 39,
-        "ann_return_twr": 0.03928949864439146
-      },
-      "5000": {
-        "final_wealth": 23477.882267985475,
-        "contributed": 18950.0,
-        "total_costs_eur": 253.54100803671687,
-        "n_orders": 39,
-        "ann_return_twr": 0.0416982671105659
-      }
-    },
-    "static": {
-      "1000": {
-        "final_wealth": 19910.49346677937,
-        "contributed": 14950.0,
-        "total_costs_eur": 247.0,
-        "n_orders": 38,
-        "ann_return_twr": 0.06975137279963284
-      },
-      "3000": {
-        "final_wealth": 23313.740092957876,
-        "contributed": 16950.0,
-        "total_costs_eur": 247.0,
-        "n_orders": 38,
-        "ann_return_twr": 0.06957125762419092
-      },
-      "5000": {
-        "final_wealth": 26467.9019439498,
-        "contributed": 18950.0,
-        "total_costs_eur": 248.55854208,
-        "n_orders": 38,
-        "ann_return_twr": 0.06775235646288191
-      }
+      "final_cash_share": 0.0
     }
   },
   "latest_current_universe_targets": {
@@ -437,6 +361,77 @@
       },
       "equity_weight": 0.30000000000000004,
       "ex_ante_weekly_vol_ann": 0.04265690665790855
+    }
+  },
+  "sensitivity_initial_ratio": {
+    "model_3y": {
+      "low": {
+        "initial_to_monthly_ratio": 6.666666666666667,
+        "final_value_index": 119.7709669537242,
+        "total_cost_share_of_contributed": 0.01695652173913045,
+        "n_orders": 39,
+        "ann_return_twr": 0.04082891067389616
+      },
+      "central": {
+        "initial_to_monthly_ratio": 20.0,
+        "final_value_index": 122.46986217024592,
+        "total_cost_share_of_contributed": 0.014955752212389395,
+        "n_orders": 39,
+        "ann_return_twr": 0.04182875898497329
+      },
+      "high": {
+        "initial_to_monthly_ratio": 33.333333333333336,
+        "final_value_index": 123.5912877206718,
+        "total_cost_share_of_contributed": 0.013377308707124023,
+        "n_orders": 39,
+        "ann_return_twr": 0.04151935990014022
+      }
+    },
+    "model_5y": {
+      "low": {
+        "initial_to_monthly_ratio": 6.666666666666667,
+        "final_value_index": 118.61510334054077,
+        "total_cost_share_of_contributed": 0.01695652173913045,
+        "n_orders": 39,
+        "ann_return_twr": 0.039144774164331375
+      },
+      "central": {
+        "initial_to_monthly_ratio": 20.0,
+        "final_value_index": 120.74010286202648,
+        "total_cost_share_of_contributed": 0.014955752212389395,
+        "n_orders": 39,
+        "ann_return_twr": 0.03928949864439191
+      },
+      "high": {
+        "initial_to_monthly_ratio": 33.333333333333336,
+        "final_value_index": 123.89383782578088,
+        "total_cost_share_of_contributed": 0.013379472719615676,
+        "n_orders": 39,
+        "ann_return_twr": 0.041698267110565235
+      }
+    },
+    "static": {
+      "low": {
+        "initial_to_monthly_ratio": 6.666666666666667,
+        "final_value_index": 133.18055830621657,
+        "total_cost_share_of_contributed": 0.0165217391304348,
+        "n_orders": 38,
+        "ann_return_twr": 0.06975137279963262
+      },
+      "central": {
+        "initial_to_monthly_ratio": 20.0,
+        "final_value_index": 137.54418933898452,
+        "total_cost_share_of_contributed": 0.014572271386430692,
+        "n_orders": 38,
+        "ann_return_twr": 0.06957125762419114
+      },
+      "high": {
+        "initial_to_monthly_ratio": 33.333333333333336,
+        "final_value_index": 139.6723057728221,
+        "total_cost_share_of_contributed": 0.013116545756200542,
+        "n_orders": 38,
+        "ann_return_twr": 0.06775235646288214
+      }
     }
   }
 }

@@ -7,16 +7,16 @@ to buy any security. Data and checks as of 9 December 2026.*
 ## Summary
 
 - A candidate universe of **9 blocks** tradable on Borsa Italiana was defined:
-  developed-market, emerging-market and small-cap equity; EUR-hedged global
-  aggregate bonds, high-quality euro government bonds 1-3 years, euro
-  inflation-linked bonds; physical gold; diversified commodities; EUR
+  developed-market, emerging-market and small-cap equity; currency-hedged global
+  aggregate bonds, high-quality government bonds 1-3 years,
+  inflation-linked bonds; physical gold; diversified commodities;
   overnight money market.
 - The walk-forward backtest uses **8 blocks** (small cap excluded: the
   Milan-listed instrument was only launched in 2025), with declared proxy
   series where the current instrument is too young. Common data period:
   **7 March 2014 - 9 December 2026**; out-of-sample period compared across all
   strategies: **29 March 2019 - 9 December 2026** (about 7.7 years), with
-  EUR 3,000 initial capital and EUR 150/month contributions.
+  a normalised contribution scenario (initial capital equal to twenty monthly contributions, then regular monthly contributions; percentages and indices only).
 - Central finding: **pure minimum variance**, even when constrained,
   collapses into a defensive corner solution: equity always at its 30% floor,
   money market and short government bonds at their caps, gold / commodities /
@@ -47,17 +47,17 @@ pages/factsheets. Indicative AUM, mostly justETF as of December 2026.
 Point-in-time spreads were not estimated from AUM: where no specific
 statistic is available they are marked **NOT VERIFIED**.
 
-| Block | Name | ISIN | Borsa Italiana ticker | Index / exposure | TER | Indicative AUM | Replication | Income | EUR hedge | Notes |
+| Block | Name | ISIN | Borsa Italiana ticker | Index / exposure | TER | Indicative AUM | Replication | Income | Currency hedge | Notes |
 |---|---|---|---|---|---:|---:|---|---|---|---|
-| Developed-market equity | iShares Core MSCI World UCITS ETF USD (Acc) | IE00B4L5Y983 | SWDA | MSCI World large/mid cap | 0.20% | EUR 128,549m | Physical, optimised | Accumulating | No | Spread NOT VERIFIED |
-| Emerging-market equity | iShares Core MSCI Emerging Markets IMI UCITS ETF (Acc) | IE00BKM4GZ66 | EIMI | MSCI EM IMI large/mid/small | 0.18% | EUR 36,681m | Physical | Accumulating | No | Relative spread on Borsa Italiana about 0.06-0.08% in 2026 observations |
-| Developed small-cap equity | Xtrackers MSCI World Small Cap UCITS ETF 1C | IE000F354Q61 | XSWC | MSCI World Small Cap | 0.25% | about EUR 154-157m | Physical, sampling | Accumulating | No | Launched August 2025; excluded from the backtest; spread NOT VERIFIED |
-| Global aggregate bonds | iShares Core Global Aggregate Bond UCITS ETF EUR Hedged (Acc) | IE00BDBRDM35 | AGGH | Bloomberg Global Aggregate Bond EUR Hedged | 0.10% | EUR 2,797m | Physical, sampling | Accumulating | Yes | Duration about 6 years; spread NOT VERIFIED |
-| High-quality euro government bonds 1-3 years | Amundi Euro Highest Rated Macro-Weighted Government Bond 1-3Y UCITS ETF Acc | LU1829219556 | AAA13 | MTS Highest Rated Macro-Weighted 1-3 years | 0.16%* | EUR 279m | Physical | Accumulating | Not needed (EUR) | Avoids concentration in Italy/France/Spain; modest AUM; spread NOT VERIFIED |
-| Euro inflation-linked bonds | iShares Euro Inflation Linked Government Bond UCITS ETF | IE00B0M62X26 | IBCI | Bloomberg Euro Government Inflation-Linked | 0.09% | EUR 1,823m | Physical, sampling | Accumulating | Not needed (EUR) | Duration about 7 years: not a low-volatility block; spread NOT VERIFIED |
-| Physical gold | Invesco Physical Gold ETC | IE00B579F325 | SGLD | LBMA spot gold, ETC secured by bullion | 0.12% | EUR 24,657m | Physical via ETC | Accumulating | No | ETC, not a UCITS fund; spread NOT VERIFIED |
-| Diversified commodities | Invesco Bloomberg Commodity UCITS ETF Acc | IE00BD6FTQ80 | CMOD | Bloomberg Commodity futures | 0.19% | EUR 3,393m | Synthetic, swap-based | Accumulating | No | Also includes gold; counterparty and roll risk; spread NOT VERIFIED |
-| EUR overnight money market | Xtrackers II EUR Overnight Rate Swap UCITS ETF 1C | LU0290358497 | XEON | Solactive €STR +8.5 bp | 0.10% | EUR 24,086m | Synthetic, swap-based | Accumulating | Not needed (EUR) | Not a bank deposit; spread NOT VERIFIED |
+| Developed-market equity | iShares Core MSCI World UCITS ETF USD (Acc) | IE00B4L5Y983 | SWDA | MSCI World large/mid cap | 0.20% | 128,549m | Physical, optimised | Accumulating | No | Spread NOT VERIFIED |
+| Emerging-market equity | iShares Core MSCI Emerging Markets IMI UCITS ETF (Acc) | IE00BKM4GZ66 | EIMI | MSCI EM IMI large/mid/small | 0.18% | 36,681m | Physical | Accumulating | No | Relative spread on Borsa Italiana about 0.06-0.08% in 2026 observations |
+| Developed small-cap equity | Xtrackers MSCI World Small Cap UCITS ETF 1C | IE000F354Q61 | XSWC | MSCI World Small Cap | 0.25% | about 154-157m | Physical, sampling | Accumulating | No | Launched August 2025; excluded from the backtest; spread NOT VERIFIED |
+| Global aggregate bonds | iShares Core Global Aggregate Bond UCITS ETF currency-hedged (Acc) | IE00BDBRDM35 | AGGH | Bloomberg Global Aggregate Bond currency-hedged | 0.10% | 2,797m | Physical, sampling | Accumulating | Yes | Duration about 6 years; spread NOT VERIFIED |
+| High-quality government bonds 1-3 years | Amundi Highest Rated Macro-Weighted Government Bond 1-3Y UCITS ETF Acc | LU1829219556 | AAA13 | MTS Highest Rated Macro-Weighted 1-3 years | 0.16%* | 279m | Physical | Accumulating | Not needed | Avoids concentration in Italy/France/Spain; modest AUM; spread NOT VERIFIED |
+| Euro inflation-linked bonds | iShares Inflation Linked Government Bond UCITS ETF | IE00B0M62X26 | IBCI | Bloomberg Government Inflation-Linked | 0.09% | 1,823m | Physical, sampling | Accumulating | Not needed | Duration about 7 years: not a low-volatility block; spread NOT VERIFIED |
+| Physical gold | Invesco Physical Gold ETC | IE00B579F325 | SGLD | LBMA spot gold, ETC secured by bullion | 0.12% | 24,657m | Physical via ETC | Accumulating | No | ETC, not a UCITS fund; spread NOT VERIFIED |
+| Diversified commodities | Invesco Bloomberg Commodity UCITS ETF Acc | IE00BD6FTQ80 | CMOD | Bloomberg Commodity futures | 0.19% | 3,393m | Synthetic, swap-based | Accumulating | No | Also includes gold; counterparty and roll risk; spread NOT VERIFIED |
+| Overnight money market | Xtrackers II Overnight Rate Swap UCITS ETF 1C | LU0290358497 | XEON | overnight rate +8.5 bp | 0.10% | 24,086m | Synthetic, swap-based | Accumulating | Not needed | Not a bank deposit; spread NOT VERIFIED |
 
 \* For AAA13 the sources consulted report a TER of 0.16-0.17%: to be
 confirmed against the current KID/factsheet before any operational use.
@@ -75,21 +75,21 @@ Examples of verified URLs:
 - **SWDA + EIMI** are complementary and together approximate global equity.
 - **XSWC** is a small-cap tilt, not an independent asset class; young and
   small, it is currently a satellite candidate, not a model block.
-- **AGGH + AAA13 + XEON**: AGGH already contains euro government bonds;
+- **AGGH + AAA13 + XEON**: AGGH already contains government bonds;
   AAA13 mainly serves to control duration and quality, XEON is overnight
   liquidity. Holding all three is defensible only with explicit roles.
 - **IBCI** diversifies real returns but has long duration and concentration
-  in a few euro-area issuers.
+  in a few regional issuers.
 - **CMOD + SGLD**: CMOD includes precious metals, so holding both creates
   double exposure to gold.
-- Listing in Milan in euro does **not** remove the currency risk of SWDA,
-  EIMI, XSWC, SGLD and CMOD. For AGGH, the economic cost of the EUR hedge is
+- Listing in Milan does **not** remove the currency risk of SWDA,
+  EIMI, XSWC, SGLD and CMOD. For AGGH, the economic cost of the currency hedge is
   embedded in performance, not in the TER.
 
 ## 2. Data and proxies
 
-- Source: the justETF `performance-chart` endpoint, market values in **EUR
-  with dividends reinvested** (`includeDividends=true`), downloaded on
+- Source: the justETF `performance-chart` endpoint, base-currency total-return values
+  with dividends reinvested, rebased to index 100 in committed files (`includeDividends=true`), downloaded on
   2026-12-09. Daily calendar-filled series resampled to **weekly** (last
   observation of each week).
 - The TER is already embedded in prices/NAV: it is not subtracted a second
@@ -100,11 +100,11 @@ Examples of verified URLs:
 - Declared proxies in the long backtest:
   - EIMI -> iShares MSCI EM UCITS ETF (Acc), ISIN IE00B4L5YC18 (MSCI EM,
     without IMI small caps), from 2009.
-  - AGGH -> Xtrackers II ESG Global Aggregate Bond 5C EUR hedged, ISIN
+  - AGGH -> Xtrackers II ESG Global Aggregate Bond 5C currency-hedged, ISIN
     LU0942970798, from 2014 (ESG/SRI index, not identical to the Bloomberg
     Global Aggregate).
-  - CMOD -> UBS CMCI Composite hEUR acc, ISIN IE00B58HMN42, from 2011
-    (**EUR-hedged**, whereas CMOD is unhedged: a material difference).
+  - CMOD -> UBS CMCI Composite hedged acc, ISIN IE00B58HMN42, from 2011
+    (**currency-hedged**, whereas CMOD is unhedged: a material difference).
   - SWDA, AAA13, IBCI, SGLD and XEON use the current instruments' own series.
 - The current investable universe is kept separate: its series are used only
   to compute the latest illustrative target weights.
@@ -137,15 +137,13 @@ SGLD 5%, CMOD 0%, XEON 5%** (50% equity).
 
 ### Simulated trading and costs
 
-- EUR 3,000 initial capital invested at the initial target weights;
-  EUR 150/month contributions accumulated as cash.
+- Normalised initial capital (twenty monthly-contribution units) invested at the initial target weights; regular monthly contributions accumulated as cash.
 - Each quarter **a single purchase**: all accumulated cash goes to the most
   underweight block versus target. Sales are exceptional only: if a block
   exceeds its target by more than 12 percentage points, it is trimmed back
   to +5 points.
 - Hypothesised Intesa Sanpaolo order cost on Borsa Italiana:
-  `max(EUR 3.50; 0.24% of trade value) + EUR 3.00`, a practical minimum of
-  EUR 6.50. **An assumption to verify against the actual account terms**,
+  a 0.24% variable component plus fixed components equal to 4.33% of one monthly contribution at the minimum (about 1.44% of a quarterly order funded by three contributions). **An assumption to verify against the actual account terms**,
   not a confirmed official figure.
 - Weekly time-weighted returns, net of simulated order costs; Sharpe ratio
   computed on excess returns over XEON.
@@ -160,18 +158,16 @@ weekly price CSVs, target weights, simulations, `metrics.csv`,
 
 ## 4. Out-of-sample results
 
-Period: 29 March 2019 - 9 December 2026. Total contributed in the central
-scenario: EUR 16,950 (EUR 3,000 initial + 93 contributions of EUR 150).
+Period: 29 March 2019 - 9 December 2026. Contribution schedule is normalised; final values are indices with total contributed capital = 100.
 
-| Strategy | Annual return (TWR) | Annual volatility | Sharpe vs XEON | Max drawdown | Final wealth | Order costs | No. of orders | One-way turnover/year |
+| Strategy | Annual return (TWR) | Annual volatility | Sharpe vs XEON | Max drawdown | Final value index | Order costs (% contributed) | No. of orders | One-way turnover/year |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Model, 3-year window | 4.18% | 4.85% | 0.61 | -9.6% (Feb-Mar 2020) | EUR 20,759 | EUR 254 | 39 | 9.8% |
-| Model, 5-year window | 3.93% | 4.80% | 0.57 | -9.6% (Feb-Mar 2020) | EUR 20,465 | EUR 254 | 39 | 9.9% |
-| Static moderate, 50% equity | 6.96% | 8.43% | 0.69 | -16.9% (Feb-Mar 2020) | EUR 23,314 | EUR 247 | 38 | 9.1% |
+| Model, 3-year window | 4.18% | 4.85% | 0.61 | -9.6% (Feb-Mar 2020) | 122.5 | 1.50% | 39 | 9.8% |
+| Model, 5-year window | 3.93% | 4.80% | 0.57 | -9.6% (Feb-Mar 2020) | 120.7 | 1.50% | 39 | 9.9% |
+| Static moderate, 50% equity | 6.96% | 8.43% | 0.69 | -16.9% (Feb-Mar 2020) | 137.5 | 1.46% | 38 | 9.1% |
 
 Costs are almost identical across strategies because the one-order-per-
-quarter design dominates: 39 orders × EUR 6.50. As a share of contributions
-they are about 1.5% cumulatively over the period; with monthly
+quarter design dominates: 39 orders at the minimum cost. As a share of contributions they are about 1.5% cumulatively over the period; with monthly
 multi-instrument purchases they would have been much higher.
 
 ### Average target allocations (min-max)
@@ -205,13 +201,13 @@ market and short government bonds at their caps.
 
 ### Sensitivity to initial capital
 
-| Initial capital | Model 3y: final | Model 5y: final | Static: final |
+| Initial-capital ratio | Model 3y: final index | Model 5y: final index | Static: final index |
 |---:|---:|---:|---:|
-| EUR 1,000 | EUR 17,906 | EUR 17,733 | EUR 19,910 |
-| EUR 3,000 | EUR 20,759 | EUR 20,465 | EUR 23,314 |
-| EUR 5,000 | EUR 23,421 | EUR 23,478 | EUR 26,468 |
+| Low (one third of central) | 119.8 | 118.6 | 133.2 |
+| Central | 122.5 | 120.7 | 137.5 |
+| High (five thirds of central) | 123.6 | 123.9 | 139.7 |
 
-Total costs are almost unchanged (EUR 247-254): with fixed minima, a larger
+Total cost shares are almost unchanged (about 1.5% of contributed capital): with fixed minima, a larger
 initial capital dilutes the percentage impact of commissions but does not
 change the strategy ranking over this period.
 
@@ -248,13 +244,12 @@ mechanical output of the v1 model, not an operational instruction.
 - **Survivorship/selection bias:** instruments and proxies are those that
   survived and are known today; closed or merged funds are not represented.
 - **Proxy mismatch:** an EM index without small caps, an ESG global aggregate
-  instead of the standard one, EUR-hedged commodities instead of unhedged.
+  instead of the standard one, currency-hedged commodities instead of unhedged.
   The proxies' historical correlations do not coincide with those of the
   current instruments.
 - **Incomplete costs:** only the hypothesised commissions are included.
   Excluded: spreads, slippage, taxes, stamp duty, custody fees and rounding
-  to whole units. With quarterly orders of about EUR 450, a spread of even
-  0.1-0.3% would add non-negligible costs relative to the EUR 6.50 fixed
+  to whole units. With quarterly orders funded by three monthly contributions, a spread of even 0.1-0.3% would add non-negligible costs relative to the fixed
   minimum.
 - **Single period:** one out-of-sample regime (2019-2026) with a strong
   equity bull market and a bond shock. Sharpe ratios and returns are not

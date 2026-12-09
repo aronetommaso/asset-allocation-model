@@ -12,11 +12,11 @@ const BLOCKS = [
   { ticker: "SWDA",  name: "Developed equity",        color: "#58a6ff" },
   { ticker: "EIMI",  name: "Emerging equity",         color: "#bc8cff" },
   { ticker: "AGGH",  name: "Global aggregate bonds",  color: "#3fb950" },
-  { ticker: "AAA13", name: "Euro gov bonds 1-3y",     color: "#2dd4bf" },
-  { ticker: "IBCI",  name: "Euro inflation-linked",   color: "#79c0ff" },
+  { ticker: "AAA13", name: "Gov bonds 1-3y",     color: "#2dd4bf" },
+  { ticker: "IBCI",  name: "Inflation-linked bonds",   color: "#79c0ff" },
   { ticker: "SGLD",  name: "Gold",                    color: "#e3b341" },
   { ticker: "CMOD",  name: "Commodities",             color: "#f0883e" },
-  { ticker: "XEON",  name: "EUR overnight cash",      color: "#8b98a9" }
+  { ticker: "XEON",  name: "Overnight cash",      color: "#8b98a9" }
 ];
 const STRATEGY_LABELS = {
   static: "Static moderate", minvar_3y: "Min variance 3y", minvar_5y: "Min variance 5y",
@@ -27,8 +27,7 @@ const STRATEGY_LABELS = {
 const $ = (id) => document.getElementById(id);
 const pct = (x, d = 1) => (x == null || isNaN(x)) ? "—" : (x * 100).toFixed(d) + "%";
 const signedPct = (x, d = 2) => (x == null || isNaN(x)) ? "—" : (x >= 0 ? "+" : "") + (x * 100).toFixed(d) + "%";
-const eur = (x) => (x == null || isNaN(x)) ? "—" :
-  "€" + Number(x).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const index100 = (x) => (x == null || isNaN(x)) ? "—" : Number(x).toFixed(1);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -83,13 +82,13 @@ function renderSnapshot(snap) {
   $("kpi-stress").textContent = pct(snap.stress_probability, 0);
 
   const g = snap.trading_guidance || {};
-  $("act-contribution").textContent = eur(g.monthly_contribution_eur);
-  $("act-cash").textContent = eur(g.accumulated_cash_eur);
+  $("act-contribution").textContent = g.contributions_accumulated != null
+    ? Number(g.contributions_accumulated).toFixed(1) + " monthly" : "—";
+  $("act-cash").textContent = pct(g.suggested_purchase_share_of_accumulated_cash);
   $("act-buy").textContent = g.suggested_purchase_block
-    ? g.suggested_purchase_block + " · " + eur(g.suggested_purchase_eur) : "—";
-  $("act-fee").textContent = g.estimated_commission_eur != null
-    ? "€" + Number(g.estimated_commission_eur).toFixed(2) +
-      " (" + pct(g.commission_share_of_trade) + ")" : "—";
+    ? g.suggested_purchase_block + " · " +
+      pct(g.suggested_purchase_share_of_accumulated_cash) + " of cash" : "—";
+  $("act-fee").textContent = pct(g.commission_share_of_trade, 2) + " of trade";
   $("act-note").textContent =
     (g.cadence ? "Cadence: " + g.cadence + ". " : "") +
     (g.note ? g.note + " " : "") +
@@ -233,9 +232,9 @@ function renderViews(snap) {
 /* ---------- backtest curves & metrics ---------- */
 
 function renderBacktest(series) {
-  // series: [{label, color, points:[{date, wealth}]}]
+  // series: [{label, color, points:[{date, value}]}]  (normalised index)
   const el = $("backtest-chart");
-  const all = series.flatMap((s) => s.points.map((p) => p.wealth));
+  const all = series.flatMap((s) => s.points.map((p) => p.value));
   if (!all.length) { el.innerHTML = "<p class='note'>Backtest curves unavailable.</p>"; return; }
   const W = 1040, H = 320, padL = 58, padR = 12, padT = 14, padB = 30;
   const iw = W - padL - padR, ih = H - padT - padB;
@@ -248,10 +247,10 @@ function renderBacktest(series) {
   for (let i = 0; i <= 4; i++) {
     const v = min + (max - min) * i / 4;
     svg += `<line class="grid-line" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/>
-            <text class="axis-label" x="${padL - 6}" y="${y(v) + 3}" text-anchor="end">€${Math.round(v / 1000)}k</text>`;
+            <text class="axis-label" x="${padL - 6}" y="${y(v) + 3}" text-anchor="end">${v.toFixed(0)}</text>`;
   }
   for (const s of series) {
-    const pts = s.points.map((p, i) => x(i).toFixed(1) + "," + y(p.wealth).toFixed(1)).join(" ");
+    const pts = s.points.map((p, i) => x(i).toFixed(1) + "," + y(p.value).toFixed(1)).join(" ");
     svg += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2"><title>${esc(s.label)}</title></polyline>`;
   }
   svg += `<text class="axis-label" x="${padL}" y="${H - 8}">${esc(dates[0])}</text>
@@ -270,8 +269,8 @@ function renderMetrics(rows) {
        <td class="num">${pct(parseFloat(r.ann_vol), 2)}</td>
        <td class="num">${parseFloat(r.sharpe_vs_xeon).toFixed(2)}</td>
        <td class="num neg">${pct(parseFloat(r.max_drawdown))}</td>
-       <td class="num">${eur(parseFloat(r.final_wealth))}</td>
-       <td class="num">${eur(parseFloat(r.total_costs_eur))}</td></tr>`).join("");
+       <td class="num">${index100(parseFloat(r.final_value_index))}</td>
+       <td class="num">${pct(parseFloat(r.total_cost_share_of_contributed), 2)}</td></tr>`).join("");
 }
 
 /* ---------- boot ---------- */
@@ -314,8 +313,8 @@ async function boot() {
       const rows = parseCsv(await fetchText(d.file));
       series.push({
         label: d.label, color: d.color,
-        points: rows.map((r) => ({ date: r[""], wealth: parseFloat(r.wealth_eur) }))
-          .filter((p) => p.date && !isNaN(p.wealth))
+        points: rows.map((r) => ({ date: r[""], value: parseFloat(r.value_index) }))
+          .filter((p) => p.date && !isNaN(p.value))
       });
     }
     renderBacktest(series);

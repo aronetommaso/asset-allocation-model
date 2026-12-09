@@ -2,9 +2,10 @@
 """
 Walk-forward comparison of asset-allocation models (educational research).
 
-All models share the v1 universe (8 blocks), weekly EUR total-return proxy
-series committed in results/weekly_prices_proxy_eur.csv, the same quarterly
-rebalance dates, the same cash flows (EUR 3,000 initial + EUR 150/month),
+All models share the v1 universe (8 blocks), weekly total-return index series
+committed in results/weekly_prices_proxy.csv, the same quarterly
+rebalance dates, the same normalised cash flows (initial capital of 20 monthly-
+contribution units plus one unit per month; percentages/indices only),
 the same trading rule (one quarterly purchase of the most underweight block,
 exceptional sales only) and the same hypothesised order-cost schedule.
 Estimation at a rebalance date uses returns up to and including that date's
@@ -376,7 +377,7 @@ def extra_metrics(res: dict, targets: dict, prices_oos: pd.DataFrame) -> dict:
 
 
 def main():
-    prices = pd.read_csv(RESULTS / "weekly_prices_proxy_eur.csv",
+    prices = pd.read_csv(RESULTS / "weekly_prices_proxy.csv",
                          index_col=0, parse_dates=True)[BLOCKS].dropna()
     rets = prices.pct_change().dropna()
     qdates = prices.groupby([prices.index.year, prices.index.quarter]).apply(
@@ -437,14 +438,15 @@ def main():
                 w = gen(d, prev)
                 targets[d] = w
                 prev = w
-            res = bt.simulate(prices_oos, targets, initial=3000.0, monthly=150.0)
+            res = bt.simulate(prices_oos, targets)
             res.update(extra_metrics(res, targets, prices_oos))
             res["targets"] = targets
             out[label] = res
             print(f"{label:28s} ret {res['ann_return_twr']:.2%} "
                   f"vol {res['ann_vol']:.2%} sharpe {res['sharpe_vs_xeon']:.2f} "
                   f"maxDD {res['max_drawdown']:.2%} "
-                  f"final {res['final_wealth']:.0f} costs {res['total_costs_eur']:.0f}")
+                  f"final index {res['final_value_index']:.1f} "
+                  f"cost share {res['total_cost_share_of_contributed']:.2%}")
         return out
 
     results = run(generators)
@@ -464,8 +466,10 @@ def main():
             "sharpe_vs_xeon": res["sharpe_vs_xeon"],
             "sortino_vs_xeon": res["sortino_vs_xeon"],
             "max_drawdown": res["max_drawdown"],
-            "final_wealth": res["final_wealth"], "contributed": res["contributed"],
-            "total_costs_eur": res["total_costs_eur"], "n_orders": res["n_orders"],
+            "final_value_index": res["final_value_index"],
+            "total_cost_share_of_contributed":
+                res["total_cost_share_of_contributed"],
+            "n_orders": res["n_orders"],
             "oneway_turnover_per_year": res["oneway_turnover_per_year"],
             "mean_abs_weight_change": res["mean_abs_weight_change"],
             "equity_mean": res["equity_mean"],
@@ -483,8 +487,11 @@ def main():
         "oos_start": str(oos_start.date()),
         "oos_end": str(prices_oos.index.max().date()),
         "assumptions": {
-            "initial_eur": 3000, "monthly_eur": 150,
-            "order_cost": "max(3.50, 0.24% of trade) + 3.00 EUR (hypothesis, to verify)",
+            "normalisation": "one monthly contribution = 1 abstract unit; "
+                             "initial capital = 20 units; percentages/indices only",
+            "order_cost": "variable 0.24% of trade value plus fixed components "
+                          "equal to 4.33% of one monthly contribution at the "
+                          "minimum (hypothesis, to verify)",
             "cov_window_weeks": COV_WINDOW, "delta": DELTA, "tau": TAU,
             "target_vol": TARGET_VOL, "mom_weeks": MOM_WEEKS,
             "view_cap_annual": VIEW_CAP_ANNUAL, "view_gain": VIEW_GAIN,
@@ -493,11 +500,11 @@ def main():
             "bounds": dict(zip(BLOCKS, BOUNDS)),
         },
         "results": {k: {kk: vv for kk, vv in v.items()
-                        if kk not in ("wealth", "twr_weekly", "nav", "flows",
+                        if kk not in ("wealth_units", "twr_weekly", "nav", "flows",
                                       "targets")}
                     for k, v in results.items()},
         "sensitivity": {k: {kk: vv for kk, vv in v.items()
-                            if kk not in ("wealth", "twr_weekly", "nav", "flows",
+                            if kk not in ("wealth_units", "twr_weekly", "nav", "flows",
                                           "targets")}
                         for k, v in sensitivity.items()},
         "ml_stress_probability_by_rebalance": stress_path,
