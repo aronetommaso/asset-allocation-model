@@ -1,0 +1,221 @@
+{
+  "model": "anchored_black_litterman_ml_regime",
+  "model_version": "1.0",
+  "generated_at": "2026-12-09T20:00:19.166096+00:00",
+  "as_of_requested": "2026-12-09",
+  "data_date": "2026-12-09",
+  "data": {
+    "source": "committed file results/weekly_prices_current_eur.csv (current investable universe); originally justETF EUR total-return series",
+    "mode": "offline",
+    "series": {
+      "SWDA": "IE00B4L5Y983",
+      "EIMI": "IE00BKM4GZ66",
+      "AGGH": "IE00BDBRDM35",
+      "AAA13": "LU1829219556",
+      "IBCI": "IE00B0M62X26",
+      "SGLD": "IE00B579F325",
+      "CMOD": "IE00BD6FTQ80",
+      "XEON": "LU0290358497"
+    }
+  },
+  "target_weights": {
+    "SWDA": 0.411924,
+    "EIMI": 0.06561,
+    "AGGH": 0.304878,
+    "AAA13": 0.058909,
+    "IBCI": 0.051391,
+    "SGLD": 0.043884,
+    "CMOD": 0.003655,
+    "XEON": 0.059749
+  },
+  "anchor_weights": {
+    "SWDA": 0.42,
+    "EIMI": 0.08,
+    "AGGH": 0.3,
+    "AAA13": 0.05,
+    "IBCI": 0.05,
+    "SGLD": 0.05,
+    "CMOD": 0.0,
+    "XEON": 0.05
+  },
+  "deviation_from_anchor": {
+    "SWDA": -0.008076,
+    "EIMI": -0.01439,
+    "AGGH": 0.004878,
+    "AAA13": 0.008909,
+    "IBCI": 0.001391,
+    "SGLD": -0.006116,
+    "CMOD": 0.003655,
+    "XEON": 0.009749
+  },
+  "equity_weight": 0.477534,
+  "ex_ante_annual_volatility": 0.073161,
+  "regime_probabilities": {
+    "calm": 0.0,
+    "normal": 1.0,
+    "stress": 0.0
+  },
+  "stress_probability": 0.0,
+  "regime_features_latest": {
+    "eq_vol_13w": 0.22587,
+    "eq_trend_26w": 0.044803,
+    "stock_bond_corr_26w": -0.341784,
+    "bond_ret_26w": -0.004073
+  },
+  "views": [
+    {
+      "view": 1,
+      "long_basket": {
+        "SWDA": 0.84,
+        "EIMI": 0.16
+      },
+      "short_basket": {
+        "AGGH": 0.55,
+        "AAA13": 0.2,
+        "XEON": 0.25
+      },
+      "q_annual": 0.012875398860750594,
+      "omega_weekly_var": 1.9173159860116885e-05,
+      "confidence": 0.5
+    },
+    {
+      "view": 2,
+      "long_basket": {
+        "EIMI": 1.0
+      },
+      "short_basket": {
+        "SWDA": 1.0
+      },
+      "q_annual": -0.03,
+      "omega_weekly_var": 2.228094524259079e-05,
+      "confidence": 0.5
+    },
+    {
+      "view": 3,
+      "long_basket": {
+        "SGLD": 0.6,
+        "CMOD": 0.4
+      },
+      "short_basket": {
+        "AGGH": 0.7,
+        "XEON": 0.3
+      },
+      "q_annual": 0.001667429257996134,
+      "omega_weekly_var": 2.1001843195540602e-05,
+      "confidence": 0.5
+    },
+    {
+      "view": 4,
+      "long_basket": {
+        "AGGH": 0.6,
+        "IBCI": 0.4
+      },
+      "short_basket": {
+        "AAA13": 0.6,
+        "XEON": 0.4
+      },
+      "q_annual": -0.008499963442309456,
+      "omega_weekly_var": 1.101163472415613e-06,
+      "confidence": 0.5
+    },
+    {
+      "view": 5,
+      "long_basket": {
+        "IBCI": 1.0
+      },
+      "short_basket": {
+        "AGGH": 1.0
+      },
+      "q_annual": -0.006379040908968681,
+      "omega_weekly_var": 2.3118571646907264e-06,
+      "confidence": 0.5
+    }
+  ],
+  "diagnostics": {
+    "hrp": {
+      "SWDA": 0.2,
+      "EIMI": 0.1,
+      "AGGH": 0.079328,
+      "AAA13": 0.08329,
+      "IBCI": 0.079418,
+      "SGLD": 0.078972,
+      "CMOD": 0.078992,
+      "XEON": 0.3
+    },
+    "risk_parity": {
+      "SWDA": 0.205906,
+      "EIMI": 0.094094,
+      "AGGH": 0.4,
+      "AAA13": 0.0,
+      "IBCI": 0.118593,
+      "SGLD": 0.091263,
+      "CMOD": 0.090144,
+      "XEON": 0.0
+    }
+  },
+  "trading_guidance": {
+    "cadence": "accumulate monthly contributions as cash; trade about once per quarter in a single order",
+    "monthly_contribution_eur": 150.0,
+    "accumulated_cash_eur": 450.0,
+    "next_quarter_start": "2027-01-01",
+    "estimated_commission_eur": 6.5,
+    "commission_share_of_trade": 0.0144,
+    "economical": true,
+    "cost_schedule_assumption": "max(EUR 3.50, 0.24% of trade value) + EUR 3.00 per order (hypothesis, to verify with the broker)",
+    "basis": "target_weights_only_no_holdings",
+    "suggested_purchase_block": "XEON",
+    "suggested_purchase_eur": 443.5,
+    "note": "no current holdings were provided, so the suggested block is the largest positive tilt versus the strategic anchor; pass --current-holdings for a true most-underweight calculation"
+  },
+  "parameters": {
+    "covariance_window_weeks": 260,
+    "ewma_halflife_weeks": 52,
+    "covariance_shrinkage": 0.2,
+    "risk_aversion_delta": 5.0,
+    "tau": 0.05,
+    "anchor_lambda": 0.01,
+    "momentum_weeks": 26,
+    "view_cap_annual": 0.03,
+    "view_gain": 0.25,
+    "omega_scale": 1.0,
+    "equity_bounds": [
+      0.3,
+      0.6
+    ],
+    "block_bounds": {
+      "SWDA": [
+        0.2,
+        0.45
+      ],
+      "EIMI": [
+        0.0,
+        0.15
+      ],
+      "AGGH": [
+        0.0,
+        0.4
+      ],
+      "AAA13": [
+        0.0,
+        0.3
+      ],
+      "IBCI": [
+        0.0,
+        0.2
+      ],
+      "SGLD": [
+        0.0,
+        0.15
+      ],
+      "CMOD": [
+        0.0,
+        0.1
+      ],
+      "XEON": [
+        0.0,
+        0.3
+      ]
+    }
+  },
+  "disclaimer": "Educational modelling research, not personalised financial advice or a recommendation to trade."
+}

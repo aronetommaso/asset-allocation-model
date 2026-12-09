@@ -41,6 +41,8 @@ MOM_WEEKS = 26              # momentum lookback for views
 VIEW_CAP_ANNUAL = 0.03      # cap on |Q| for relative views, annualised
 VIEW_GAIN = 0.25            # shrinkage from trailing relative return to Q
 UTILITY_TURNOVER_PENALTY = 0.00005  # weekly-return units per unit L1 change
+ANCHOR_LAMBDA = 0.01        # quadratic deviation penalty vs strategic anchor
+                            # (anchored-BL sensitivity variant in the v2 report)
 RISK_BUDGETS = np.array([0.30, 0.07, 0.20, 0.05, 0.08, 0.12, 0.08, 0.10])
 assert abs(RISK_BUDGETS.sum() - 1.0) < 1e-9
 
@@ -209,6 +211,32 @@ def bl_views(prices_hist: pd.DataFrame, cov: np.ndarray,
     return np.array(rows), np.array(q)
 
 
+def view_details(prices_hist: pd.DataFrame, cov: np.ndarray,
+                 mom_weeks: int = MOM_WEEKS,
+                 omega_scale: float = 1.0) -> list[dict]:
+    """Human/machine-readable description of the BL views actually used.
+
+    Q is the shrunk, capped annualised relative-return view; omega is the
+    view-error variance in weekly-return units; confidence is a simple
+    monotone transform of the prior view variance share, in (0, 1), meant
+    for display rather than as a calibrated probability.
+    """
+    P, Q = bl_views(prices_hist, cov, mom_weeks, omega_scale)
+    omega = np.diag(np.diag(P @ (TAU * cov) @ P.T)) * omega_scale
+    details = []
+    for i, (long_b, short_b) in enumerate(VIEW_DEFS):
+        prior_var = float(P[i] @ (TAU * cov) @ P[i])
+        details.append({
+            "view": i + 1,
+            "long_basket": long_b,
+            "short_basket": short_b,
+            "q_annual": float(Q[i] * 52.0),
+            "omega_weekly_var": float(omega[i, i]),
+            "confidence": float(prior_var / (prior_var + omega[i, i])),
+        })
+    return details
+
+
 def black_litterman(cov: np.ndarray, prices_hist: pd.DataFrame | None,
                     prev_w: np.ndarray | None, mom_weeks: int = MOM_WEEKS,
                     omega_scale: float = 1.0,
@@ -276,7 +304,8 @@ def gmm_posterior(x: np.ndarray, weights, means, variances) -> np.ndarray:
 
 def ml_regime_bl(prices: pd.DataFrame, rets: pd.DataFrame, date: pd.Timestamp,
                  prev_w: np.ndarray | None, k: int = 3,
-                 blend_cov: bool = True) -> tuple[np.ndarray, float]:
+                 blend_cov: bool = True, anchor_lambda: float = 0.0,
+                 return_details: bool = False):
     """Black-Litterman views with regime-conditioned covariance/confidence.
 
     The GMM is fitted on feature rows up to the rebalance date only. The
@@ -303,8 +332,25 @@ def ml_regime_bl(prices: pd.DataFrame, rets: pd.DataFrame, date: pd.Timestamp,
             cov = (1 - p_stress) * cov + p_stress * cov_stress
     omega_scale = 1.0 + 2.0 * p_stress
     w = black_litterman(cov, prices.loc[:date], prev_w,
-                        omega_scale=omega_scale)
-    return w, p_stress
+                        omega_scale=omega_scale, anchor_lambda=anchor_lambda)
+    if not return_details:
+        return w, p_stress
+    # Label regimes by equity-volatility mean, calm -> stress.
+    order = np.argsort(means[:, 0])
+    labels = (["calm", "normal", "stress"] if k == 3
+              else [f"regime_{i + 1}" for i in range(k)])
+    regime_probs = {labels[i]: float(resp[-1, order[i]]) for i in range(k)}
+    details = {
+        "cov": cov,
+        "omega_scale": float(omega_scale),
+        "regime_probabilities": regime_probs,
+        "regime_features_latest": {
+            name: float(feats.iloc[-1][name]) for name in feats.columns},
+        "views": view_details(prices.loc[:date], cov,
+                              omega_scale=omega_scale),
+        "anchor_lambda": float(anchor_lambda),
+    }
+    return w, p_stress, details
 
 
 def extra_metrics(res: dict, targets: dict, prices_oos: pd.DataFrame) -> dict:

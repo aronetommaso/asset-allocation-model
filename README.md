@@ -100,9 +100,12 @@ assessment: [`docs/model-comparison-v2.md`](docs/model-comparison-v2.md).
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+├── .github/workflows/
+│   └── weekly-update.yml  # scheduled weekly allocation update
 ├── src/
 │   ├── backtest.py        # universe definition, model, simulation, outputs
-│   └── model_comparison.py  # multi-model walk-forward comparison (v2)
+│   ├── model_comparison.py  # multi-model walk-forward comparison (v2)
+│   └── weekly_update.py   # weekly target allocations for the dashboard
 ├── docs/
 │   ├── ticker-universe-and-backtest-v1.md   # full research report (v1)
 │   └── model-comparison-v2.md               # multi-model comparison (v2)
@@ -120,7 +123,9 @@ assessment: [`docs/model-comparison-v2.md`](docs/model-comparison-v2.md).
     ├── model_comparison_metrics.csv    # headline metrics, nine models (v2)
     ├── model_comparison_sensitivity.csv  # sensitivity / ablation variants
     ├── model_comparison_results.json   # full structured v2 results
-    └── model_comparison_targets_*.csv  # quarterly target weights per model
+    ├── model_comparison_targets_*.csv  # quarterly target weights per model
+    ├── weekly_allocations.json         # latest weekly target snapshot
+    └── weekly_allocations_history.csv  # one row per weekly data date
 ```
 
 The raw downloaded data cache (`data/`) is intentionally **not** committed:
@@ -146,6 +151,61 @@ On the first run the script downloads the required price series into a local
 Subsequent runs reuse the cache and work offline. Note that the download end
 date is fixed in the script (`END = "2026-12-09"`) to reproduce the v1
 results; change it to extend the sample.
+
+## Weekly update
+
+`src/weekly_update.py` computes the current target allocations of the
+chosen architecture — strategic moderate anchor, bounded Black-Litterman
+tilts (quadratic deviation penalty versus the anchor), and the
+Gaussian-mixture regime overlay conditioning covariance and view
+confidence — plus HRP and risk-parity diagnostic challengers. It imports
+the model code from `src/model_comparison.py` and `src/backtest.py`, so it
+cannot silently diverge from the backtested logic.
+
+```bash
+python3 src/weekly_update.py              # online: download latest data
+python3 src/weekly_update.py --offline    # committed price files, no network
+python3 src/weekly_update.py --offline --dry-run   # print snapshot, write nothing
+python3 src/weekly_update.py --as-of 2026-12-09 --contribution-eur 150
+python3 src/weekly_update.py --current-holdings holdings.csv
+```
+
+Options: `--as-of YYYY-MM-DD` (use data up to that date; default today),
+`--dry-run`, `--offline`, `--contribution-eur` (monthly contribution,
+default 150), `--accumulated-cash-eur` (default: three monthly
+contributions), `--current-holdings CSV` with columns `ticker,value_eur`,
+`--output-dir`, and `--max-staleness-days` (default 10).
+
+Outputs, designed to be consumed by the future dashboard:
+
+- `results/weekly_allocations.json` — latest snapshot: data date and
+  generation time, target weights per block, anchor weights and deviations,
+  equity weight, ex-ante volatility, regime probabilities, the
+  Black-Litterman views with their confidences, HRP/risk-parity diagnostic
+  weights, model parameters, and trading guidance.
+- `results/weekly_allocations_history.csv` — one row per data date with
+  model and diagnostic weights. Re-running for the same week replaces that
+  row instead of duplicating it; a no-change rerun leaves both files
+  byte-identical.
+
+Trading guidance follows the assumed cost schedule: accumulate monthly
+contributions as cash and trade about once per quarter in a single order
+into the most underweight block, with the estimated commission and a
+warning when it exceeds 2% of the trade value. Without
+`--current-holdings`, the suggested block is based on target weights only
+(the largest positive tilt versus the anchor) and is labelled as such.
+
+**Automation:** `.github/workflows/weekly-update.yml` runs the script
+every Monday at 06:30 UTC (07:30 in Rome in winter, 08:30 in summer;
+GitHub cron does not follow daylight saving time) and can also be started
+manually from the Actions tab. It uses least-privilege `contents: write`
+permission and commits the two output files only if they changed. The job
+runs online on purpose: if the data source blocks GitHub Actions IPs,
+errors out, or only serves stale data, the script exits non-zero and the
+job fails visibly instead of committing old data as if it were new. The
+same applies locally — online runs refuse observations older than
+`--max-staleness-days`, while offline runs always declare the effective
+data date in the outputs.
 
 ## Data source and limitations
 
@@ -173,9 +233,9 @@ See the [full report](docs/ticker-universe-and-backtest-v1.md) for details.
 
 ## Roadmap
 
-1. Build the anchored Black-Litterman variant (deviation budget from the
-   strategic portfolio) as the dashboard's tactical layer, with the ML
-   regime probability as a risk overlay.
+1. ~~Build the anchored Black-Litterman variant with the ML regime overlay~~
+   Done: see `src/weekly_update.py` and the weekly GitHub Actions workflow.
+   Next, validate it in paper trading and monitor weight stability.
 2. Verify the real broker conditions (commissions, custody fees, whole-unit
    constraints, online tradability) and pass them as parameters.
 3. Choose a sustainable weekly data source with quality checks.

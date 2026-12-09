@@ -75,15 +75,15 @@ EWMA_HALFLIFE_WEEKS = 52
 MIN_TRADE_EUR = 75.0      # skip small rebalancing trades (fee minimisation)
 
 
-def fetch_series(isin: str, date_from: str) -> pd.Series:
-    cache = DATA / f"{isin}_{date_from}_{END}.csv"
+def fetch_series(isin: str, date_from: str, date_to: str = END) -> pd.Series:
+    cache = DATA / f"{isin}_{date_from}_{date_to}.csv"
     if cache.exists():
         s = pd.read_csv(cache, index_col=0, parse_dates=True).iloc[:, 0]
         return s.rename(isin)
     params = {
         "locale": "en", "currency": "EUR", "valuesType": "MARKET_VALUE",
         "reduceData": "false", "includeDividends": "true",
-        "dateFrom": date_from, "dateTo": END,
+        "dateFrom": date_from, "dateTo": date_to,
     }
     last_err = None
     for attempt in range(3):
@@ -100,6 +100,8 @@ def fetch_series(isin: str, date_from: str) -> pd.Series:
                 name=isin,
             ).sort_index()
             s = s[~s.index.duplicated(keep="last")]
+            if s.empty:
+                raise RuntimeError(f"empty series returned for {isin}")
             s.to_csv(cache, header=["value_eur_total_return"])
             time.sleep(1.0)
             return s
@@ -109,10 +111,11 @@ def fetch_series(isin: str, date_from: str) -> pd.Series:
     raise RuntimeError(f"download failed for {isin}: {last_err}")
 
 
-def weekly_prices(series_map: dict[str, str], date_from: str) -> pd.DataFrame:
+def weekly_prices(series_map: dict[str, str], date_from: str,
+                  date_to: str = END) -> pd.DataFrame:
     cols = {}
     for block, isin in series_map.items():
-        cols[block] = fetch_series(isin, date_from)
+        cols[block] = fetch_series(isin, date_from, date_to)
     df = pd.DataFrame(cols)
     # Daily calendar-filled series -> weekly last observation, labelled with
     # the actual last date in each week (not the future Friday bin label).
