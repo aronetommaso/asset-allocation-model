@@ -4,7 +4,8 @@ A research project on rolling-window asset allocation for a moderate-risk,
 highly diversified ETF portfolio, with transaction costs included and a
 walk-forward backtest. The long-term goal is a dashboard that updates target
 allocations weekly; this repository currently contains the first research
-iteration (ticker universe selection and backtest v1), not the dashboard yet.
+iterations (ticker universe selection, backtest v1 and a multi-model
+comparison v2), not the dashboard yet.
 
 > **Disclaimer:** This is educational and modelling research. It is not
 > personalised financial advice and not a recommendation to buy or sell any
@@ -65,6 +66,33 @@ The full report, including the candidate universe table, methodology, stress
 tests and limitations, is in
 [`docs/ticker-universe-and-backtest-v1.md`](docs/ticker-universe-and-backtest-v1.md).
 
+## Model comparison (v2)
+
+Nine models were compared walk-forward on identical data, flows, trading
+rules and costs: static moderate, constrained minimum variance (3y/5y),
+risk parity, Hierarchical Risk Parity, target volatility, Black-Litterman
+without views, Black-Litterman with momentum views, and an ML regime
+overlay (Gaussian-mixture regime model conditioning Black-Litterman
+covariance and view confidence).
+
+| Strategy | Return p.a. | Volatility | Sharpe | Max drawdown |
+|---|---:|---:|---:|---:|
+| Static moderate / BL no views | 6.96% | 8.43% | 0.69 | -16.9% |
+| HRP (projected) | 6.07% | 6.15% | 0.78 | -13.6% |
+| Risk parity | 5.74% | 6.71% | 0.68 | -12.2% |
+| Target volatility 7.5% | 6.05% | 7.93% | 0.62 | -17.5% |
+| BL with momentum views | 5.42% | 6.79% | 0.63 | -15.1% |
+| ML regime BL | 5.76% | 6.88% | 0.67 | -15.1% |
+
+No dynamic model beat the static allocation on return in this period. HRP
+had the best risk-adjusted profile but sits at the mandate bounds; BL
+momentum views were unstable and costly; the ML overlay helped mainly by
+distrusting views in stress. The recommended dashboard architecture is a
+strategic anchor (static / BL without views) with bounded Black-Litterman
+tilts, the ML regime probability as a risk overlay, and HRP/risk parity as
+diagnostic challengers. Full methodology, sensitivity analysis and critical
+assessment: [`docs/model-comparison-v2.md`](docs/model-comparison-v2.md).
+
 ## Repository structure
 
 ```text
@@ -73,9 +101,11 @@ tests and limitations, is in
 ├── requirements.txt
 ├── .gitignore
 ├── src/
-│   └── backtest.py        # universe definition, model, simulation, outputs
+│   ├── backtest.py        # universe definition, model, simulation, outputs
+│   └── model_comparison.py  # multi-model walk-forward comparison (v2)
 ├── docs/
-│   └── ticker-universe-and-backtest-v1.md   # full research report (v1)
+│   ├── ticker-universe-and-backtest-v1.md   # full research report (v1)
+│   └── model-comparison-v2.md               # multi-model comparison (v2)
 └── results/
     ├── metrics.csv                     # headline metrics per strategy
     ├── results.json                    # full structured results and assumptions
@@ -86,7 +116,11 @@ tests and limitations, is in
     ├── simulation_model_5y.csv
     ├── simulation_static.csv
     ├── weekly_prices_proxy_eur.csv     # weekly EUR total-return series (proxies)
-    └── weekly_prices_current_eur.csv   # weekly EUR series, current universe
+    ├── weekly_prices_current_eur.csv   # weekly EUR series, current universe
+    ├── model_comparison_metrics.csv    # headline metrics, nine models (v2)
+    ├── model_comparison_sensitivity.csv  # sensitivity / ablation variants
+    ├── model_comparison_results.json   # full structured v2 results
+    └── model_comparison_targets_*.csv  # quarterly target weights per model
 ```
 
 The raw downloaded data cache (`data/`) is intentionally **not** committed:
@@ -101,7 +135,11 @@ Requirements: Python 3 with `numpy`, `pandas`, `scipy` and `requests`.
 ```bash
 pip install -r requirements.txt
 python3 src/backtest.py
+python3 src/model_comparison.py
 ```
+
+The model comparison reads the committed weekly proxy prices and needs no
+network access.
 
 On the first run the script downloads the required price series into a local
 `data/` cache at the repository root and writes all outputs to `results/`.
@@ -135,8 +173,9 @@ See the [full report](docs/ticker-universe-and-backtest-v1.md) for details.
 
 ## Roadmap
 
-1. Redesign the optimisation objective with a strategic anchor and compare
-   variants out-of-sample.
+1. Build the anchored Black-Litterman variant (deviation budget from the
+   strategic portfolio) as the dashboard's tactical layer, with the ML
+   regime probability as a risk overlay.
 2. Verify the real broker conditions (commissions, custody fees, whole-unit
    constraints, online tradability) and pass them as parameters.
 3. Choose a sustainable weekly data source with quality checks.
