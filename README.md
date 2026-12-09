@@ -2,10 +2,10 @@
 
 A research project on rolling-window asset allocation for a moderate-risk,
 highly diversified ETF portfolio, with transaction costs included and a
-walk-forward backtest. The long-term goal is a dashboard that updates target
-allocations weekly; this repository currently contains the first research
-iterations (ticker universe selection, backtest v1 and a multi-model
-comparison v2), not the dashboard yet.
+walk-forward backtest. The repository contains the research iterations
+(ticker universe selection, backtest v1, a multi-model comparison v2), the
+weekly allocation update script, and a static dashboard (dark,
+financial-terminal style) that visualises the weekly target allocations.
 
 > **Disclaimer:** This is educational and modelling research. It is not
 > personalised financial advice and not a recommendation to buy or sell any
@@ -97,6 +97,10 @@ assessment: [`docs/model-comparison-v2.md`](docs/model-comparison-v2.md).
 
 ```text
 .
+├── index.html             # static dashboard (GitHub Pages entry point)
+├── assets/
+│   ├── styles.css         # dark financial-terminal theme
+│   └── app.js             # data loading + hand-rolled SVG charts
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
@@ -207,6 +211,38 @@ same applies locally — online runs refuse observations older than
 `--max-staleness-days`, while offline runs always declare the effective
 data date in the outputs.
 
+## Dashboard
+
+A static, dependency-free dashboard lives at the repository root
+(`index.html` + `assets/styles.css` + `assets/app.js`, hand-rolled SVG
+charts, no build step). It shows the current target allocation (donut,
+weights vs strategic anchor, tilt bars), key indicators (equity weight,
+defensive share, ex-ante volatility, stress probability), the quarterly
+trading guidance, allocation history, HRP/risk-parity diagnostics,
+Black-Litterman views, backtest wealth paths and the model comparison
+metrics.
+
+Data is loaded at runtime from the committed result files, so the weekly
+update refreshes the dashboard automatically:
+
+- `results/weekly_allocations.json` — latest snapshot and trading guidance
+- `results/weekly_allocations_history.csv` — allocation history
+- `results/model_comparison_metrics.csv` — model comparison table
+- `results/simulation_{static,model_3y,model_5y}.csv` — backtest curves
+
+Run it locally from the repository root (a static server is needed because
+the page fetches the data files):
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+**GitHub Pages:** in the repository settings, enable Pages with source
+"Deploy from a branch", branch `main`, folder `/ (root)`. The dashboard is
+then served at `https://<owner>.github.io/asset-allocation-model/` and
+picks up new weekly snapshots as soon as the update workflow commits them.
+
 ## Data source and limitations
 
 - **Source:** the justETF `performance-chart` endpoint, EUR market values
@@ -239,7 +275,8 @@ See the [full report](docs/ticker-universe-and-backtest-v1.md) for details.
 2. Verify the real broker conditions (commissions, custody fees, whole-unit
    constraints, online tradability) and pass them as parameters.
 3. Choose a sustainable weekly data source with quality checks.
-4. Build the dashboard: target weights, drift versus actual holdings, next
-   quarterly purchase, estimated costs, risk contributions, alerts only when
-   drift exceeds operational thresholds.
+4. ~~Build the dashboard~~ Done: static dark dashboard at the repository
+   root, fed by the weekly snapshot. Next: drift versus actual holdings,
+   risk contributions in the snapshot, alerts only when drift exceeds
+   operational thresholds.
 5. Paper-trade for at least a few quarters before any real-money use.

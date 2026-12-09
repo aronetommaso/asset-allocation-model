@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Allocation Dashboard</title>
+<meta name="description" content="Weekly target allocations from an anchored Black-Litterman model with an ML regime overlay. Educational research, not financial advice.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div>
+      <h1>ASSET ALLOCATION <span class="accent">TERMINAL</span></h1>
+      <p class="subtitle">Anchored Black-Litterman &middot; ML regime overlay &middot; weekly update</p>
+    </div>
+    <div class="status-box" aria-live="polite">
+      <div class="status-row"><span class="label">Data date</span><span class="mono" id="data-date">&mdash;</span></div>
+      <div class="status-row"><span class="label">Regime</span><span class="badge" id="regime-badge">loading</span></div>
+      <div class="status-row"><span class="label">Freshness</span><span class="mono" id="freshness">&mdash;</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+  <section class="kpis" aria-label="Key indicators">
+    <div class="card kpi"><span class="label">Equity weight</span><span class="kpi-value mono" id="kpi-equity">&mdash;</span><span class="kpi-note">cap 60%</span></div>
+    <div class="card kpi"><span class="label">Defensive (bonds + cash)</span><span class="kpi-value mono" id="kpi-defensive">&mdash;</span><span class="kpi-note">AGGH + AAA13 + XEON</span></div>
+    <div class="card kpi"><span class="label">Ex-ante volatility</span><span class="kpi-value mono" id="kpi-vol">&mdash;</span><span class="kpi-note">annualised, model estimate</span></div>
+    <div class="card kpi"><span class="label">Stress probability</span><span class="kpi-value mono" id="kpi-stress">&mdash;</span><span class="kpi-note">ML regime overlay</span></div>
+  </section>
+
+  <section class="grid grid-2">
+    <article class="card">
+      <h2>Current target allocation</h2>
+      <div class="donut-flex">
+        <div id="donut" role="img" aria-label="Donut chart of current target weights"></div>
+        <ul class="legend" id="donut-legend"></ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Weights vs strategic anchor</h2>
+      <div class="table-scroll">
+        <table id="weights-table">
+          <thead><tr><th scope="col">Ticker</th><th scope="col">Block</th><th scope="col" class="num">Weight</th><th scope="col" class="num">Anchor</th><th scope="col" class="num">Deviation</th><th scope="col">Tilt</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">Deviation = target weight minus strategic anchor. Green: overweight tilt. Red: underweight tilt. Tilts are deliberately bounded by the anchor penalty.</p>
+    </article>
+  </section>
+
+  <section class="card action-card" aria-label="Trading guidance">
+    <h2>Action panel <span class="tag">quarterly cadence</span></h2>
+    <div class="action-grid">
+      <div><span class="label">Monthly contribution</span><div class="action-value mono" id="act-contribution">&mdash;</div></div>
+      <div><span class="label">Accumulated cash</span><div class="action-value mono" id="act-cash">&mdash;</div></div>
+      <div><span class="label">Suggested next buy</span><div class="action-value mono" id="act-buy">&mdash;</div></div>
+      <div><span class="label">Estimated commission</span><div class="action-value mono" id="act-fee">&mdash;</div></div>
+    </div>
+    <p class="note" id="act-note"></p>
+    <p class="note warn" id="act-warning" hidden></p>
+  </section>
+
+  <section class="card">
+    <h2>Allocation history</h2>
+    <div id="history-chart" role="img" aria-label="Stacked area chart of weekly target weights"></div>
+    <p class="note" id="history-note"></p>
+  </section>
+
+  <section class="grid grid-2">
+    <article class="card">
+      <h2>Diagnostic challengers</h2>
+      <p class="note">Chosen model vs HRP and risk parity weights. Challengers are diagnostics, not the traded target.</p>
+      <div id="diagnostics"></div>
+    </article>
+
+    <article class="card">
+      <h2>Black-Litterman views</h2>
+      <div class="table-scroll">
+        <table id="views-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Long vs short</th><th scope="col" class="num">View (p.a.)</th><th scope="col">Confidence</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">Relative momentum views, capped at &plusmn;3% p.a. Confidence is a display transform of the view variance, not a calibrated probability. Risk contributions are not part of the weekly snapshot and are therefore not shown.</p>
+    </article>
+  </section>
+
+  <section class="card">
+    <h2>Backtest wealth paths</h2>
+    <div id="backtest-chart" role="img" aria-label="Line chart of backtest wealth for static and minimum-variance strategies"></div>
+    <p class="note">Weekly wealth in EUR, EUR 3,000 initial capital plus EUR 150/month, order costs included. Curves available in the repository: static moderate and minimum variance (3y/5y). The other models are compared in the metrics table below; see <a href="docs/model-comparison-v2.md">model comparison v2</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Model comparison metrics</h2>
+    <div class="table-scroll">
+      <table id="metrics-table">
+        <thead><tr><th scope="col">Strategy</th><th scope="col" class="num">Return p.a.</th><th scope="col" class="num">Volatility</th><th scope="col" class="num">Sharpe</th><th scope="col" class="num">Max drawdown</th><th scope="col" class="num">Final wealth</th><th scope="col" class="num">Costs</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Walk-forward out-of-sample, 29 Mar 2019 &ndash; 9 Dec 2026, EUR 16,950 contributed in every strategy. Past performance does not guarantee future results.</p>
+  </section>
+
+  <footer class="card footer">
+    <h2>Methodology &amp; limitations</h2>
+    <ul>
+      <li>Model: strategic moderate anchor, bounded Black-Litterman tilts from relative momentum views, Gaussian-mixture ML regime overlay conditioning covariance and view confidence. Equity capped at 60%, long-only, per-block limits.</li>
+      <li>Universe: 8 ETF/ETC blocks tradable on Borsa Italiana (developed/emerging equity, EUR-hedged global aggregate bonds, euro government 1&ndash;3y, euro inflation-linked, gold, commodities, EUR overnight).</li>
+      <li>Costs: hypothesised broker schedule <span class="mono">max(EUR 3.50, 0.24%) + EUR 3.00</span> per order, to be verified. Spreads, slippage, taxes, stamp duty and whole-unit rounding are excluded.</li>
+      <li>Data: justETF EUR total-return series via an undocumented endpoint; fine for research, not a production-grade feed. Proxy series are used where the current ETF is too young.</li>
+      <li>Single out-of-sample regime (2019&ndash;2026); rankings may reverse in a weak equity decade.</li>
+    </ul>
+    <p>Full research: <a href="docs/ticker-universe-and-backtest-v1.md">ticker universe &amp; backtest v1</a> &middot; <a href="docs/model-comparison-v2.md">model comparison v2</a> &middot; <a href="README.md">README</a></p>
+    <p class="disclaimer">Educational modelling research. Not personalised financial advice and not a recommendation to buy or sell any security.</p>
+  </footer>
+</main>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
